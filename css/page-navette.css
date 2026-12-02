@@ -1,0 +1,96 @@
+/* --------------------------------------------------------------- */
+/* -- Css des pages de fiche navette ----------------------------- */
+/* --------------------------------------------------------------- */
+.page-navette tbody > tr {
+    height: 10mm;
+}
+
+.page-navette tbody > tr > td {
+    text-align: center;
+    vertical-align: middle;
+    width: 26mm;
+}
+
+.page-navette tbody > tr:nth-child(1) {
+    height: 15mm;
+}
+
+.page-navette tbody > tr:nth-child(2) {
+    height: 45mm;
+}
+
+.page-navette tbody > tr:nth-child(3) {
+    height: 5mm;
+}
+
+.page-navette .navette-title {
+    font-size: 8mm;
+}
+
+.page-navette .sponsor-logo {
+    max-height: 35mm;
+    max-width: 195mm;
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.page-navette .sponsor-logo > div {
+    flex: 1 1 auto;
+    height: 35mm;
+    align-content: center;
+}
+
+.page-navette .sponsor-logo > div > .del {
+    display: none;
+}
+
+.page-navette .sponsor-logo > div > img {
+    max-height: 100%;
+    max-width: 100%;
+}
+
+.page-navette .categ {
+    font-size: 12mm;
+}
+
+.page-navette .dossard {
+    font-size: 33mm;
+}
+
+.page-navette .prenom {
+    font-size: 5mm;
+}
+
+.page-navette .nom {
+    font-size: 5.5mm;
+}
+
+.page-navette .club {
+    font-size: 4mm;
+}
+
+.page-navette .voie {
+    font-size: 5mm;
+    min-width: 80mm;
+}
+
+.page-navette .club-logo {
+    width: 100%;
+    height: 35mm;
+}
+
+.page-navette .club-logo img {
+    max-height: 100%;
+    max-width: 100%;
+}
+
+.page-navette .resultat {
+    padding: 0 0.8mm;
+    font-size: 4mm;
+}
+
+.page-navette .resultat tbody > tr {
+    height: auto;
+}

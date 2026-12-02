@@ -1,0 +1,68 @@
+/* --------------------------------------------------------------- */
+/* -- Css des pages de dossard ----------------------------------- */
+/* --------------------------------------------------------------- */
+.page-dossard {
+    display: flex;
+    align-items: center;
+    position: relative;
+    height: 50%;
+    width: 50%;
+    text-align: center;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10mm;
+}
+
+.page-dossard:before, 
+.page-dossard:after,
+.page-dossard:nth-child(1) > :first-child:before {
+    position:absolute;
+    width:10mm; 
+    height: 10mm;
+    border-color:#ddd;
+    border-style:dashed;
+    border-width: 0;
+    content: ' ';
+}
+
+.page-dossard:nth-child(1):before {top:10mm;right:-0.5px;border-width: 0 1px 0 0}
+.page-dossard:nth-child(1):after {bottom:-0.5px;right:-0.5px;border-width: 0 1px 1px 0}
+.page-dossard:nth-child(1) > :first-child:before {bottom:-0.5px;left:10mm;border-width: 0 0 1px 0}
+
+.page-dossard:nth-child(2):before {bottom:-0.5px;left:-0.5px;border-width: 0 0 1px 0}
+.page-dossard:nth-child(2):after {bottom:-0.5px;right:10mm;border-width: 0 0 1px 0}
+
+.page-dossard:nth-child(3):before {top:-0.5px;right:-0.5px;border-width: 0 1px 0 0}
+.page-dossard:nth-child(3):after {bottom:10mm;right:-0.5px;border-width: 0 1px 0 0}
+
+.page-dossard .prenom-nom {
+    font-size: 7.5mm;
+}
+
+.page-dossard .dossard {
+    font-size: 70mm;
+    line-height: 65mm;
+}
+
+.page-a4-portrait .page-dossard .dossard {
+    font-size: 50mm;
+}
+
+.page-dossard .club {
+    font-size: 5mm;
+}
+
+.page-dossard .club-logo {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    display: none;
+}
+
+.page-dossard .club-logo {
+    bottom: 10mm;
+    right: 10mm;
+}
+.page-dossard .club-logo img {
+    height: 11mm;
+}

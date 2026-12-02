@@ -1,0 +1,94 @@
+/* --------------------------------------------------------------- */
+/* -- Css des pages de ticket  ----------------------------------- */
+/* --------------------------------------------------------------- */
+.page-ticket {
+    display: flex;
+    align-items: center;
+    position: relative;
+    height: 20%;
+    width: 25%;
+    text-align: center;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.page-ticket {
+    padding: 10mm;
+}
+
+.page-ticket:before, 
+.page-ticket:after,
+.page-ticket > :first-child:before {
+    position:absolute;
+    width:5mm; 
+    height: 5mm;
+    border-color:#ddd;
+    border-style:dashed;
+    border-width: 0;
+    content: ' ';
+}
+
+.page-ticket:before {top:0;right:-0.5px;border-width: 0 1px 0 0}
+.page-ticket:after {bottom:-0.5px;right:-0.5px;border-width: 0 1px 1px 0}
+.page-ticket > :first-child:before {bottom:-0.5px;left:0;border-width: 0 0 1px 0}
+
+.page-ticket:nth-child(1):before,
+.page-ticket:nth-child(2):before,
+.page-ticket:nth-child(3):before {
+    top: 10mm;
+}
+
+.page-ticket:nth-child(4):before,
+.page-ticket:nth-child(8):before,
+.page-ticket:nth-child(12):before,
+.page-ticket:nth-child(16):before,
+.page-ticket:nth-child(20):before {
+    border-width: 0;
+}
+.page-ticket:nth-child(4):after,
+.page-ticket:nth-child(8):after,
+.page-ticket:nth-child(12):after,
+.page-ticket:nth-child(16):after,
+.page-ticket:nth-child(20):after {
+    border-width: 0 0 1px 0;
+    right: 10mm;
+}
+
+.page-ticket:nth-child(17) > :first-child:before,
+.page-ticket:nth-child(18) > :first-child:before,
+.page-ticket:nth-child(19) > :first-child:before,
+.page-ticket:nth-child(20) > :first-child:before {
+    border-width: 0;
+}
+
+.page-ticket:nth-child(17):after,
+.page-ticket:nth-child(18):after,
+.page-ticket:nth-child(19):after {
+    border-width: 0 1px 0 0;
+    bottom: 10mm;
+}
+
+.page-ticket:nth-child(1) > :first-child:before,
+.page-ticket:nth-child(5) > :first-child:before,
+.page-ticket:nth-child(9) > :first-child:before,
+.page-ticket:nth-child(13) > :first-child:before,
+.page-ticket:nth-child(17) > :first-child:before {
+    left: 10mm;
+}
+
+.page-ticket:nth-child(20):after {
+    border-width: 0;
+}
+
+.page-ticket .club {
+    font-size: 2.75mm;
+}
+
+.page-ticket .dossard {
+    font-size: 4.25mm;
+}
+
+.page-ticket .nom, 
+.page-ticket .prenom {
+    font-size: 5.5mm;
+}

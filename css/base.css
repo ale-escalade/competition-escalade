@@ -1,0 +1,143 @@
+/* --------------------------------------------------------------- */
+/* -- Régles css par défaut -------------------------------------- */
+/* --------------------------------------------------------------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Ubuntu, Arial, Helvetica, sans-serif;
+    margin: 0 auto;
+    padding: 0;
+    background: rgb(204,204,204);
+    display: flex;
+    flex-direction: column;
+}
+
+table {
+    border-spacing: 0;
+    table-layout: fixed;
+    border-collapse:collapse
+}
+
+table td {
+    vertical-align:middle;
+}
+
+table.nowrap {
+    width: 100%;
+    table-layout: auto !important;
+}
+
+table.nowrap td {
+    white-space: nowrap;
+    padding: 0.5mm 1mm;
+}
+
+.striped:nth-child(odd) {
+    background-color: #efefef;
+}
+
+.bordered {
+    border: solid 1px #000;
+}
+
+.cell-head {
+    background-color: #ddd;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.f-special {
+    font-family: "Kanit", sans-serif;
+}
+
+.f-bold {
+    font-weight: bold;
+}
+
+.f-capital {
+    text-transform: capitalize;
+}
+
+.f-upper {
+    text-transform: uppercase;
+}
+
+.page {
+    display: inline-flex;
+    flex-wrap: wrap;
+    position: relative;
+    height: 210mm;
+    width: 297mm;
+    font-size: 12pt;
+    margin: 2em auto;
+    padding: 10mm;
+    background: white;
+}
+
+.page-a4-portrait {
+    height: 297mm;
+    width: 210mm;
+}
+
+.page-a3 {
+    height: 420mm;
+    width: 297mm;
+}
+
+.page-no-padding {
+    padding: 0;
+}
+
+/* Css pour afficher un bouton Print en haut a droite de manière floatante */
+.zone-action-btns {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 10000;
+    text-align: right;
+}
+
+@media print {
+    .hidden-for-print {
+        display: none !important;
+    }
+
+    .page {
+        margin: 0;
+        overflow: hidden;
+    }
+}
+
+@media screen {
+    .page::before {
+        position: absolute;
+        content: 'Marge d\'impression 1cm';
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 10mm;
+        text-align: center;
+        z-index: 9999;
+        align-content: center;
+        font-style: italic;
+        color: #bbb;
+    }
+    .page::after {
+        position: absolute;
+        content: '';
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        border: dashed 10mm #eee;
+        pointer-events: none;
+        z-index: 999;
+        border-image: repeating-linear-gradient(45deg, #eeeeee, #eeeeee 5mm, #ffffff 5mm, #ffffff 10mm) 40;
+    }
+}

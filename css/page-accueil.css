@@ -1,0 +1,59 @@
+/* --------------------------------------------------------------- */
+/* -- Css des pages de fiche d'accueil --------------------------- */
+/* --------------------------------------------------------------- */  
+.page-accueil {
+    width: 100%;
+}
+
+.page-accueil table.nowrap td {
+    padding: 1.3mm 1mm;
+}
+
+.page-accueil .accueil-title {
+    font-size: 12mm;
+    text-align: center;
+}
+
+.page-accueil .accueil-categ {
+    font-size: 12mm;
+    text-align: center;
+    padding: 2mm 4mm;
+}
+
+.page-accueil .club-logo {
+    position: relative;
+}
+
+.page-accueil .club-logo img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 18mm;
+}
+
+.page-accueil .accueil-sub-categ {
+    font-size: 8mm;
+}
+
+.page-accueil .accueil-head-licence {
+    text-align: center;
+}
+
+.page-accueil .accueil-head-presence {
+    width: 10mm;
+    text-align: center;
+}
+
+.page-accueil .accueil-head-commentaire {
+    width: 50mm;
+    text-align: center;
+}
+
+.page-accueil .dossard,
+.page-accueil .categ {
+    text-align: center;
+}
+
+.page-accueil .licence {
+    text-align: right;
+}

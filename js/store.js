@@ -7,8 +7,8 @@
 const STORAGE_PREFIX = 'ficheNavetteApp:';
 const INDEX_KEY = STORAGE_PREFIX + 'index';
 
-const SPONSOR_DEFAULT_LOGO = '../assets/images/ffme-logo.jpg';
-const CLUB_DEFAULT_LOGO = '../assets/images/club-logo-default.jpg';
+const SPONSOR_DEFAULT_LOGO = 'assets/images/ffme-logo.jpg';
+const CLUB_DEFAULT_LOGO = 'assets/images/club-logo-default.jpg';
 
 function defaultCompetitionData(name, lieu) {
     return {

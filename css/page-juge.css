@@ -1,0 +1,59 @@
+/* --------------------------------------------------------------- */
+/* -- Css des pages de fiche de juge ----------------------------- */
+/* --------------------------------------------------------------- */
+.page-juge {
+    width: 100%;
+    font-size: 11pt;
+}
+
+.page-juge table.nowrap td {
+    /* padding: 0.4mm 1mm; */
+    padding: 0.9mm 1mm;
+}
+
+.page-juge .juge-sub-categ {
+    font-size: 6mm;
+    font-weight: bold;
+}
+
+.page-juge .juge-title, 
+.page-juge .juge-voie {
+    font-size: 8mm;
+    text-align: center;
+    font-weight: bold;
+    padding: 1mm 4mm;
+}      
+
+.page-juge .club-logo {
+    position: relative;
+}
+
+.page-juge .club-logo img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 18mm;
+}
+
+.page-juge .essai {
+    text-align: center;
+    font-size: 4mm;
+}
+
+.page-juge .essai table td + td {
+    border-left: 1px dotted #ccc;
+}
+
+.page-juge .juge-essai {
+    font-size: 5mm;
+    text-align: center;
+    width: 50mm;
+}
+
+.page-juge .juge-sub-categ {
+    padding-top: 1mm;
+}
+
+.page-juge .dossard {
+    text-align: center;
+}
