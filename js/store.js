@@ -10,6 +10,26 @@ const INDEX_KEY = STORAGE_PREFIX + 'index';
 const SPONSOR_DEFAULT_LOGO = 'assets/images/ffme-logo.jpg';
 const CLUB_DEFAULT_LOGO = 'assets/images/club-logo-default.jpg';
 
+/*
+ * Les compétitions créées avant le passage des chemins de logos par défaut de '../assets/images/...'
+ * à 'assets/images/...' (fix des 404 sur GitHub Pages, où '../' remonte hors du repo) ont ce chemin
+ * obsolète figé dans leurs données stockées. On le corrige à la volée au chargement : les logos
+ * personnalisés sont des data URLs (voir ConfigPanel), donc seuls ces deux défauts peuvent matcher.
+ */
+function normalizeLegacyAssetPath(value) {
+    return typeof value === 'string' && value.startsWith('../assets/images/') ? value.slice(3) : value;
+}
+
+function normalizeCompetitionAssetPaths(data) {
+    if (data && data.club) {
+        data.club.logo = normalizeLegacyAssetPath(data.club.logo);
+    }
+    if (data && data.sponsors && Array.isArray(data.sponsors.logos)) {
+        data.sponsors.logos = data.sponsors.logos.map(normalizeLegacyAssetPath);
+    }
+    return data;
+}
+
 function defaultCompetitionData(name, lieu) {
     return {
         event: {
@@ -71,7 +91,7 @@ const CompetitionStore = {
             return null;
         }
         try {
-            return JSON.parse(raw);
+            return normalizeCompetitionAssetPaths(JSON.parse(raw));
         } catch (e) {
             return null;
         }
@@ -142,7 +162,7 @@ const CompetitionStore = {
         let replaced = 0;
         let skipped = 0;
 
-        Object.entries(payload.competitions || {}).forEach(([id, data]) => {
+        Object.entries(payload.competitions || {}).forEach(([id, rawData]) => {
             const isExisting = existingIds.has(id);
 
             if (isExisting && !overwriteExisting) {
@@ -150,6 +170,7 @@ const CompetitionStore = {
                 return;
             }
 
+            const data = normalizeCompetitionAssetPaths(rawData);
             localStorage.setItem(STORAGE_PREFIX + 'comp:' + id, JSON.stringify(data));
 
             if (isExisting) {
