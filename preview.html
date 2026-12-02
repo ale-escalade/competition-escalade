@@ -1,0 +1,224 @@
+<!--
+Aperçu live (chargé dans un <iframe> depuis edit.html) des gabarits d'impression tels qu'ils seront
+générés : logos, nom/lieu de l'évènement, couleurs de catégorie, nombre de zones. Reprend le CSS
+d'impression d'origine (css/*.css, non modifié), isolé dans sa propre page pour ne jamais se mélanger
+avec le design moderne de l'App (voir css/app.css).
+-->
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Aperçu</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="../css/base.css">
+        <style id="style-categ"></style>
+        <link rel="stylesheet" href="../css/page-navette.css">
+        <link rel="stylesheet" href="../css/page-dossard.css">
+        <link rel="stylesheet" href="../css/page-ticket.css">
+        <style>
+            html, body {
+                margin: 0;
+                padding: 14px;
+                background: #e9eaf0;
+            }
+            .preview-row {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: flex-start;
+                gap: 14px;
+                overflow-x: auto;
+            }
+            .preview-zoom {
+                zoom: 0.28;
+                flex: 0 0 auto;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="preview-row">
+        <div class="preview-zoom">
+            <div class="page page-navette" id="template-page-navette">
+                <table>
+                    <tbody>
+                        <tr class="h150">
+                            <td class="bordered" colspan="2">
+                                <span class="categ f-special f-bold f-upper f-color-categ">[CAT]</span>
+                            </td>
+                            <td colspan="7" class="navette-title">
+                                <span class="event-name f-upper f-bold">Contest Tour Isère 2024-2025</span>
+                                <br><span class="event-lieu">❖ Échirolles ❖</span>
+                            </td>
+                            <td class="bordered" colspan="3" rowspan="2">
+                                <span class="dossard f-special f-bold f-upper f-color-categ">[N°]</span>
+                            </td>
+                        </tr>
+                        <tr class="h500">
+                            <td colspan="9" class="sponsor">
+                                <div class="sponsor-logo">
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="h050">
+                            <td colspan="12"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="bordered">
+                                <span class="prenom f-special f-capital">[prénom]</span>
+                            </td>
+                            <td colspan="4" class="bordered">
+                                <span class="nom f-special f-upper">[nom de famille]</span>
+                            </td>
+                            <td></td>
+                            <td colspan="5" class="bordered">
+                                <span class="club f-special f-upper">[club]</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="12"></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td class="bordered voie cell-head" colspan="3">
+                                Voie 1
+                            </td>
+                            <td class="w125"></td>
+                            <td class="bordered voie cell-head" colspan="3">
+                                Voie 2
+                            </td>
+                            <td class="w125"></td>
+                            <td class="bordered voie cell-head" colspan="3">
+                                Voie 3
+                            </td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td class="bordered nb-essai cell-head">1er essai</td>
+                            <td class="bordered nb-essai cell-head">2ème essai</td>
+                            <td class="bordered nb-essai cell-head">3ème essai</td>
+                            <td class="w125"></td>
+                            <td class="bordered nb-essai cell-head">1er essai</td>
+                            <td class="bordered nb-essai cell-head">2ème essai</td>
+                            <td class="bordered nb-essai cell-head">3ème essai</td>
+                            <td class="w125"></td>
+                            <td class="bordered nb-essai cell-head">1er essai</td>
+                            <td class="bordered nb-essai cell-head">2ème essai</td>
+                            <td class="bordered nb-essai cell-head">3ème essai</td>
+                        </tr>
+                        <tr>
+                            <td class="bordered cell-head">Résultat</td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="w125"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="w125"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                        </tr>
+                        <tr>
+                            <td class="bordered cell-head">Signature</td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                            <td class="w125"></td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                            <td class="w125"></td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="12"></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td class="bordered voie cell-head" colspan="3">Voie 4</td>
+                            <td class="w125"></td>
+                            <td class="bordered voie cell-head" colspan="3">Voie 5</td>
+                            <td class="w125"></td>
+                            <td colspan="3" rowspan="4">
+                                <div class="club-logo"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td class="bordered nb-essai cell-head">1er essai</td>
+                            <td class="bordered nb-essai cell-head">2ème essai</td>
+                            <td class="bordered nb-essai cell-head">3ème essai</td>
+                            <td class="w125"></td>
+                            <td class="bordered nb-essai cell-head">1er essai</td>
+                            <td class="bordered nb-essai cell-head">2ème essai</td>
+                            <td class="bordered nb-essai cell-head">3ème essai</td>
+                            <td class="w125"></td>
+                        </tr>
+                        <tr>
+                            <td class="bordered cell-head">Résultat</td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="w125"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="bordered resultat"></td>
+                            <td class="w125"></td>
+                        </tr>
+                        <tr>
+                            <td class="bordered cell-head">Signature</td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                            <td class="w125"></td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                            <td class="bordered"></td>
+                            <td class="w125"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="12" class="resultat-info"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="preview-zoom">
+            <div class="page page-no-padding" id="template-page-dossard">
+                <div class="page-dossard f-special">
+                    <div class="prenom-nom">
+                        <span class="prenom f-capital">[prénom]</span> &nbsp; <span class="nom f-upper">[nom de famille]</span>
+                    </div>
+                    <div class="dossard f-bold">999</div>
+                    <div class="club f-upper">[nom du club]</div>
+                    <div class="club-logo"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-zoom">
+            <div class="page page-no-padding" id="template-page-ticket">
+                <div class="page-ticket f-special">
+                    <div class="prenom-nom">
+                        <span class="prenom f-capital">[prénom]</span> &nbsp; <span class="nom f-upper">[nom de famille]</span>
+                    </div>
+                    <div class="club f-upper">[nom du club]</div>
+                    <div class="dossard f-bold">999</div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <script src="js/utils.js"></script>
+        <script src="js/store.js"></script>
+        <script src="js/preview.js"></script>
+    </body>
+</html>

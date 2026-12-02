@@ -1,0 +1,12 @@
+/*
+ * Surcharge ciblée de la fiche d'accueil (chargée après ../css/page-accueil.css, non modifié) :
+ * la colonne "Commentaire" affiche désormais le texte de la remarque plutôt qu'un simple
+ * pictogramme, donc elle doit pouvoir passer à la ligne dans une largeur contenue au lieu
+ * d'hériter du nowrap appliqué à toutes les cellules de table.nowrap (voir base.css).
+ */
+.page-accueil .remarque {
+    max-width: 182px;
+    font-size: 0.7rem;
+    white-space: normal;
+    overflow-wrap: break-word;
+}

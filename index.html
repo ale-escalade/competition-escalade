@@ -1,0 +1,61 @@
+<!--
+Application à double-cliquer / ouvrir directement avec le navigateur (file://), sans serveur ni build.
+-->
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Compétitions — Générateur de fiches</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="css/app.css">
+    </head>
+    <body>
+        <header class="app-topbar">
+            <h1><span class="badge-logo">FN</span> Générateur de fiches navette</h1>
+            <div class="topbar-actions">
+                <button class="btn" id="btn-export-all">Exporter la sauvegarde (JSON)</button>
+                <button class="btn" id="btn-import-all">Importer une sauvegarde</button>
+                <input type="file" id="import-all-file-input" class="hidden" accept=".json,application/json">
+                <button class="btn btn-primary" id="btn-new-competition">+ Nouvelle compétition</button>
+            </div>
+        </header>
+        <main class="app-main">
+            <h2>Mes compétitions</h2>
+            <p class="hint">Chaque compétition conserve sa propre configuration, ses participants et ses couleurs de catégorie.</p>
+            <div id="import-all-feedback"></div>
+
+            <div id="empty-state" class="empty-state hidden">
+                <div class="big-icon">🧗</div>
+                <p>Aucune compétition pour l'instant.</p>
+                <button class="btn btn-primary" id="btn-new-competition-empty">+ Créer ma première compétition</button>
+            </div>
+
+            <div id="competitions-grid" class="competitions-grid"></div>
+        </main>
+
+        <div class="modal-backdrop hidden" id="modal-new-competition">
+            <div class="modal">
+                <h2>Nouvelle compétition</h2>
+                <div class="form-row">
+                    <label for="new-competition-name">Nom de l'événement</label>
+                    <input type="text" id="new-competition-name" placeholder="Contest Tour Isère 2026">
+                </div>
+                <div class="form-row">
+                    <label for="new-competition-lieu">Lieu</label>
+                    <input type="text" id="new-competition-lieu" placeholder="Échirolles">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn" id="btn-cancel-new-competition">Annuler</button>
+                    <button class="btn btn-primary" id="btn-confirm-new-competition">Créer</button>
+                </div>
+            </div>
+        </div>
+
+        <script src="js/utils.js"></script>
+        <script src="js/store.js"></script>
+        <script src="js/home.js"></script>
+    </body>
+</html>

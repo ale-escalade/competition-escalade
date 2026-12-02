@@ -1,0 +1,268 @@
+<!--
+Application à double-cliquer / ouvrir directement avec le navigateur (file://), sans serveur ni build.
+-->
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Édition compétition — Générateur de fiches</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="css/app.css">
+        <style id="style-categ-badges"></style>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    </head>
+    <body>
+        <header class="app-topbar">
+            <h1><span class="badge-logo">FN</span> <span id="topbar-competition-name">Compétition</span></h1>
+            <div>
+                <a class="btn" href="index.html">← Mes compétitions</a>
+            </div>
+        </header>
+        <main class="app-main">
+            <div class="breadcrumb"><a href="index.html">Mes compétitions</a> / édition</div>
+            <h2 class="editable-title" id="competition-title">—</h2>
+
+            <nav class="tabs">
+                <button class="tab-btn active" data-tab="tab-config">Configuration</button>
+                <button class="tab-btn" data-tab="tab-participants">Participants</button>
+                <button class="tab-btn" data-tab="tab-generation">Génération</button>
+            </nav>
+
+            <section id="tab-config" class="tab-panel active">
+                <div class="card card-pad">
+                    <div class="section-title">Évènement</div>
+                    <div class="form-grid">
+                        <div class="form-row">
+                            <label for="cfg-event-name">Nom de l'évènement</label>
+                            <input type="text" id="cfg-event-name">
+                        </div>
+                        <div class="form-row">
+                            <label for="cfg-event-lieu">Lieu</label>
+                            <input type="text" id="cfg-event-lieu">
+                        </div>
+                    </div>
+
+                    <div class="section-title">Logos</div>
+                    <div class="split-row">
+                        <div class="split-col">
+                            <div class="subsection-title">Logo du club</div>
+                            <div class="logo-gallery" id="club-logo-gallery"></div>
+                            <button class="btn btn-sm" id="btn-add-club-logo">Changer le logo</button>
+                            <input type="file" id="club-logo-file" class="hidden" accept=".jpg,.jpeg,.png,.svg">
+                        </div>
+                        <div class="split-sep"></div>
+                        <div class="split-col">
+                            <div class="subsection-title">Logos sponsors</div>
+                            <div class="logo-gallery" id="sponsor-logo-gallery"></div>
+                            <button class="btn btn-sm" id="btn-add-sponsor-logo">+ Ajouter un logo</button>
+                            <input type="file" id="sponsor-logo-files" class="hidden" multiple accept=".jpg,.jpeg,.png,.svg">
+                        </div>
+                    </div>
+
+                    <div class="section-title">Zones &amp; couleurs des catégories</div>
+                    <div class="split-row">
+                        <div class="split-col">
+                            <div class="subsection-title">Nombre de zones</div>
+                            <div class="zone-radio-group">
+                                <label>
+                                    <input type="radio" name="cfg-nb-zone" id="cfg-nb-zone-3" value="3">
+                                    2 zones + top
+                                </label>
+                                <label>
+                                    <input type="radio" name="cfg-nb-zone" id="cfg-nb-zone-4" value="4">
+                                    3 zones + top
+                                </label>
+                                <label>
+                                    <input type="radio" name="cfg-nb-zone" id="cfg-nb-zone-5" value="5">
+                                    4 zones + top
+                                </label>
+                            </div>
+                        </div>
+                        <div class="split-sep"></div>
+                        <div class="split-col">
+                            <div class="subsection-title">Couleurs des catégories</div>
+                            <p class="hint" id="categ-colors-empty-hint">Importez des participants pour voir apparaître les catégories ici.</p>
+                            <div class="categ-colors-list" id="categ-colors-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top:28px;">Aperçu</div>
+                <p class="hint">Aperçu des gabarits d'impression (logos, couleurs, zones) mis à jour automatiquement.</p>
+                <div class="preview-frame-wrap">
+                    <iframe id="config-preview-frame" class="preview-frame" title="Aperçu des gabarits d'impression"></iframe>
+                </div>
+            </section>
+
+            <section id="tab-participants" class="tab-panel">
+                <div class="card card-pad">
+                    <div class="participants-toolbar">
+                        <div class="left">
+                            <button class="btn btn-primary" id="btn-add-participant">+ Ajouter un participant</button>
+                            <button class="btn" id="btn-import-participants">Importer un fichier (xlsx/csv)</button>
+                            <input type="file" id="import-file-input" class="hidden" accept=".xlsx,.csv">
+                        </div>
+                        <div class="right">
+                            <button class="btn" id="btn-export-xlsx">Extraire un XLSX propre</button>
+                        </div>
+                    </div>
+                    <div id="import-feedback"></div>
+                    <div class="participants-filters">
+                        <input type="text" id="participants-search" class="filter-search" placeholder="Rechercher nom, prénom, licence…">
+                    </div>
+                    <div class="participants-summary-bar">
+                        <span class="participants-total" id="participants-total"></span>
+                        <div class="category-chips" id="category-chips"></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-select"><input type="checkbox" id="participants-select-all" title="Tout sélectionner"></th>
+                                    <th class="sortable" data-sort="dossard">Dossard</th>
+                                    <th class="sortable" data-sort="nom">Nom</th>
+                                    <th class="sortable" data-sort="prenom">Prénom</th>
+                                    <th class="sortable" data-sort="genre">Genre</th>
+                                    <th class="sortable" data-sort="categorie">Catégorie</th>
+                                    <th class="sortable" data-sort="club">Club</th>
+                                    <th class="sortable" data-sort="licence">Licence</th>
+                                    <th class="sortable" data-sort="neLe">Né le</th>
+                                    <th>Remarque</th>
+                                    <th class="sortable" data-sort="source">Origine</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="participants-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-generation" class="tab-panel">
+                <div class="generation-grid">
+                    <div class="generation-card">
+                        <h3>Fiches navettes</h3>
+                        <p>1 fiche par page</p>
+                        <div class="split-btn" data-split="navette">
+                            <button class="btn btn-primary split-btn-main" data-doc="navette">Créer les fiches navettes</button>
+                            <button class="btn btn-primary split-btn-toggle hidden" data-split-toggle="navette">▾</button>
+                            <div class="split-btn-menu hidden" data-split-menu="navette">
+                                <button class="split-btn-item" data-doc="navette" data-selection-only="true">Sélection uniquement</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="generation-card">
+                        <h3>Dossards</h3>
+                        <p>4 dossards par page</p>
+                        <label><input type="checkbox" id="cfg-dossard-portrait"> Mode portrait</label>
+                        <div class="split-btn" data-split="dossard">
+                            <button class="btn btn-primary split-btn-main" data-doc="dossard">Créer les dossards</button>
+                            <button class="btn btn-primary split-btn-toggle hidden" data-split-toggle="dossard">▾</button>
+                            <div class="split-btn-menu hidden" data-split-menu="dossard">
+                                <button class="split-btn-item" data-doc="dossard" data-selection-only="true">Sélection uniquement</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="generation-card">
+                        <h3>Tickets</h3>
+                        <p>20 tickets par page</p>
+                        <div class="split-btn" data-split="ticket">
+                            <button class="btn btn-primary split-btn-main" data-doc="ticket">Créer les tickets</button>
+                            <button class="btn btn-primary split-btn-toggle hidden" data-split-toggle="ticket">▾</button>
+                            <div class="split-btn-menu hidden" data-split-menu="ticket">
+                                <button class="split-btn-item" data-doc="ticket" data-selection-only="true">Sélection uniquement</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="generation-card">
+                        <h3>Accueil</h3>
+                        <p>Listes en A3 portrait</p>
+                        <button class="btn btn-primary" data-doc="accueil">Créer les fiches d'accueil</button>
+                    </div>
+                    <div class="generation-card">
+                        <h3>Suivi juge</h3>
+                        <p>Listes en A3 portrait</p>
+                        <button class="btn btn-primary" data-doc="juge">Créer les fiches de suivi juge</button>
+                    </div>
+                </div>
+                <p class="hint" style="margin-top:16px;">La génération ouvre un nouvel onglet reprenant la mise en page d'impression d'origine ; utilisez son bouton "Imprimer" pour exporter en PDF.</p>
+            </section>
+        </main>
+
+        <div class="modal-backdrop hidden" id="modal-participant">
+            <div class="modal">
+                <h2 id="modal-participant-title">Ajouter un participant</h2>
+                <div class="form-grid">
+                    <div class="form-row">
+                        <label for="p-nom">Nom</label>
+                        <input type="text" id="p-nom">
+                    </div>
+                    <div class="form-row">
+                        <label for="p-prenom">Prénom</label>
+                        <input type="text" id="p-prenom">
+                    </div>
+                    <div class="form-row">
+                        <label for="p-genre">Genre</label>
+                        <select id="p-genre">
+                            <option value="M">Masculin</option>
+                            <option value="F">Féminin</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="p-categorie">Catégorie</label>
+                        <input type="text" id="p-categorie" placeholder="U10">
+                    </div>
+                    <div class="form-row">
+                        <label for="p-club">Club</label>
+                        <input type="text" id="p-club">
+                    </div>
+                    <div class="form-row">
+                        <label for="p-licence">Licence</label>
+                        <input type="text" id="p-licence">
+                    </div>
+                    <div class="form-row">
+                        <label for="p-nele">Né le</label>
+                        <input type="text" id="p-nele" placeholder="JJ/MM/AAAA">
+                    </div>
+                    <div class="form-row">
+                        <label for="p-remarque">Remarque</label>
+                        <input type="text" id="p-remarque">
+                    </div>
+                </div>
+                <p class="hint" id="modal-dossard-hint"></p>
+                <div class="modal-actions">
+                    <button class="btn" id="btn-cancel-participant">Annuler</button>
+                    <button class="btn btn-primary" id="btn-save-participant">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-backdrop hidden" id="modal-import-conflict">
+            <div class="modal modal-wide">
+                <h2>Conflit d'import</h2>
+                <p class="hint" id="conflict-counter"></p>
+                <p class="conflict-identity" id="conflict-identity"></p>
+                <table class="data-table diff-table">
+                    <thead>
+                        <tr><th>Champ</th><th>Version locale</th><th>Version fichier</th></tr>
+                    </thead>
+                    <tbody id="conflict-diff-body"></tbody>
+                </table>
+                <div class="modal-actions">
+                    <button class="btn" id="btn-conflict-local">Garder la version locale</button>
+                    <button class="btn" id="btn-conflict-both">Garder les deux</button>
+                    <button class="btn btn-primary" id="btn-conflict-fichier">Garder la version du fichier</button>
+                </div>
+            </div>
+        </div>
+
+        <script src="js/utils.js"></script>
+        <script src="js/store.js"></script>
+        <script src="js/config-panel.js"></script>
+        <script src="js/participants-panel.js"></script>
+        <script src="js/edit.js"></script>
+    </body>
+</html>

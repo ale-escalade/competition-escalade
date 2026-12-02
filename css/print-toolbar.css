@@ -1,0 +1,62 @@
+/*
+ * Styles de la barre d'outils flottante de print.html UNIQUEMENT (hidden-for-print : masquée à
+ * l'impression par css/base.css). Le design des pages imprimées lui-même reste géré par les
+ * feuilles css/*.css historiques, non modifiées.
+ */
+.zone-action-btns {
+    background: #1c1f2a;
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    font-family: 'Ubuntu', Arial, sans-serif;
+    max-width: 260px;
+}
+
+.zone-action-btns #back-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #cfd4ff;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.zone-action-btns #back-link:hover {
+    text-decoration: underline;
+}
+
+.zone-action-btns button {
+    background: #3a5bf0;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.zone-action-btns button:hover {
+    background: #2e49c7;
+}
+
+.selection-notice {
+    margin: 10px 0 0;
+    font-size: 0.82rem;
+    color: #cfd4ff;
+}
+
+#choice-pages-navette {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.82rem;
+}
+
+#choice-page-format-dossard {
+    margin-top: 10px;
+    font-size: 0.85rem;
+}
