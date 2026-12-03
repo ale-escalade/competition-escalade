@@ -20,12 +20,18 @@ function normalizeLegacyAssetPath(value) {
     return typeof value === 'string' && value.startsWith('../assets/images/') ? value.slice(3) : value;
 }
 
-function normalizeCompetitionAssetPaths(data) {
+/* Normalise les chemins de logo hérités et complète les champs absents des compétitions créées
+ * avant leur introduction (ex. 'links', ajouté après coup), pour rester compatible avec les
+ * données déjà stockées en localStorage ou dans une sauvegarde JSON plus ancienne. */
+function normalizeCompetitionData(data) {
     if (data && data.club) {
         data.club.logo = normalizeLegacyAssetPath(data.club.logo);
     }
     if (data && data.sponsors && Array.isArray(data.sponsors.logos)) {
         data.sponsors.logos = data.sponsors.logos.map(normalizeLegacyAssetPath);
+    }
+    if (data && !Array.isArray(data.links)) {
+        data.links = [];
     }
     return data;
 }
@@ -47,6 +53,7 @@ function defaultCompetitionData(name, lieu) {
         participants: [],
         dossardBlocks: {},
         nextBlockBase: 100,
+        links: [],
     };
 }
 
@@ -91,7 +98,7 @@ const CompetitionStore = {
             return null;
         }
         try {
-            return normalizeCompetitionAssetPaths(JSON.parse(raw));
+            return normalizeCompetitionData(JSON.parse(raw));
         } catch (e) {
             return null;
         }
@@ -170,7 +177,7 @@ const CompetitionStore = {
                 return;
             }
 
-            const data = normalizeCompetitionAssetPaths(rawData);
+            const data = normalizeCompetitionData(rawData);
             localStorage.setItem(STORAGE_PREFIX + 'comp:' + id, JSON.stringify(data));
 
             if (isExisting) {

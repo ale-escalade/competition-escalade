@@ -47,6 +47,7 @@
     });
 
     const configPanel = new ConfigPanel(competition, persist);
+    const linksPanel = new LinksPanel(competition, persist);
     const participantsPanel = new ParticipantsPanel(
         competition,
         persist,

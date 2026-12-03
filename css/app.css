@@ -269,6 +269,7 @@ h1, h2, h3 {
 
 .form-row input[type="text"],
 .form-row input[type="date"],
+.form-row input[type="url"],
 .form-row select,
 .form-row textarea {
     width: 100%;
@@ -797,6 +798,54 @@ table.diff-table td {
 
 .split-btn-item:hover {
     background: #262c48;
+}
+
+/* Liens (raccourcis) */
+.links-toolbar {
+    margin-bottom: 14px;
+}
+
+.links-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.link-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+}
+
+.link-item .link-label {
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.link-item .link-label:hover {
+    text-decoration: underline;
+}
+
+.link-item .link-url {
+    flex: 1;
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.link-item .actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 .hint {

@@ -29,6 +29,7 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                 <button class="tab-btn active" data-tab="tab-config">Configuration</button>
                 <button class="tab-btn" data-tab="tab-participants">Participants</button>
                 <button class="tab-btn" data-tab="tab-generation">Génération</button>
+                <button class="tab-btn" data-tab="tab-liens">Liens</button>
             </nav>
 
             <section id="tab-config" class="tab-panel active">
@@ -190,6 +191,18 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                 </div>
                 <p class="hint" style="margin-top:16px;">La génération ouvre un nouvel onglet reprenant la mise en page d'impression d'origine ; utilisez son bouton "Imprimer" pour exporter en PDF.</p>
             </section>
+
+            <section id="tab-liens" class="tab-panel">
+                <div class="card card-pad">
+                    <div class="section-title">Raccourcis</div>
+                    <p class="hint">Enregistre ici des liens (Google Sheets de saisie des résultats, classements, documents…) pour y accéder en un clic.</p>
+                    <div class="links-toolbar">
+                        <button class="btn btn-primary" id="btn-add-link">+ Ajouter un lien</button>
+                    </div>
+                    <p class="hint hidden" id="links-empty-hint">Aucun lien enregistré pour l'instant.</p>
+                    <div class="links-list" id="links-list"></div>
+                </div>
+            </section>
         </main>
 
         <div class="modal-backdrop hidden" id="modal-participant">
@@ -259,10 +272,32 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
             </div>
         </div>
 
+        <div class="modal-backdrop hidden" id="modal-link">
+            <div class="modal">
+                <h2 id="modal-link-title">Ajouter un lien</h2>
+                <div class="form-grid">
+                    <div class="form-row">
+                        <label for="link-label">Nom du raccourci</label>
+                        <input type="text" id="link-label" placeholder="Résultats U10">
+                    </div>
+                    <div class="form-row">
+                        <label for="link-url">URL</label>
+                        <input type="url" id="link-url" placeholder="https://docs.google.com/spreadsheets/...">
+                    </div>
+                </div>
+                <p class="hint" id="modal-link-error"></p>
+                <div class="modal-actions">
+                    <button class="btn" id="btn-cancel-link">Annuler</button>
+                    <button class="btn btn-primary" id="btn-save-link">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+
         <script src="js/utils.js"></script>
         <script src="js/store.js"></script>
         <script src="js/config-panel.js"></script>
         <script src="js/participants-panel.js"></script>
+        <script src="js/links-panel.js"></script>
         <script src="js/edit.js"></script>
     </body>
 </html>
