@@ -625,9 +625,12 @@ table.data-table td.col-club-classement {
 }
 
 table.data-table th.col-select,
-table.data-table td.col-select {
+table.data-table td.col-select,
+table.data-table th.col-hc,
+table.data-table td.col-hc {
     width: 1%;
     padding-right: 4px;
+    text-align: center;
 }
 
 .table-wrap {

@@ -17,6 +17,7 @@ class ParticipantsPanel {
         this.#initFilters();
         this.#initSortableHeaders();
         this.#initSelection();
+        this.#initHorsClassementToggle();
 
         this.render();
     }
@@ -100,7 +101,7 @@ class ParticipantsPanel {
             const message = all.length === 0
                 ? 'Importez un fichier ou ajoutez un participant pour commencer.'
                 : 'Aucun participant ne correspond à la recherche / au filtre.';
-            tbody.innerHTML = '<tr><td colspan="12" class="hint">' + message + '</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="13" class="hint">' + message + '</td></tr>';
             this.#updateSelectAllCheckbox([]);
             return;
         }
@@ -122,6 +123,7 @@ class ParticipantsPanel {
                 <td>${escapeHtml(p.licence)}</td>
                 <td>${escapeHtml(p.neLe)}</td>
                 <td>${escapeHtml(p.remarque)}</td>
+                <td class="col-hc"><input type="checkbox" class="hc-toggle" data-id="${p.id}" title="Hors classement" ${p.horsClassement ? 'checked' : ''}></td>
                 <td>${originBadge}</td>
                 <td>
                     <button class="btn btn-sm btn-icon" data-action="edit" data-id="${p.id}" title="Éditer">✎</button>
@@ -152,6 +154,24 @@ class ParticipantsPanel {
                     this.#afterChange();
                 }
             }
+        });
+    }
+
+    /* Case "Hors classement" par ligne : le participant reste dans la liste et sa saisie de résultats
+     * normalement, mais apparaît avec "HC" au lieu d'un rang dans le classement (voir
+     * classerParPoints() dans js/scoring.js), sans décaler le rang des autres compétiteurs. */
+    #initHorsClassementToggle() {
+        document.getElementById('participants-tbody').addEventListener('change', (e) => {
+            if (!e.target.matches('.hc-toggle')) {
+                return;
+            }
+            const p = (this.competition.participants || []).find((x) => x.id === e.target.dataset.id);
+            if (!p) {
+                return;
+            }
+            p.horsClassement = e.target.checked;
+            this.persist();
+            this.onChange();
         });
     }
 

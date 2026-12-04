@@ -81,13 +81,14 @@ print-classement.html et print-ordre-passage.html.
                 const participants = (competition.participants || [])
                     .filter((p) => (p.categorie || '').toLowerCase() === cat);
                 const nbQualifies = Number(competition.nbQualifies) || 0;
+                const inclureHc = Boolean(competition.inclureHorsClassementFinale);
                 const totauxParParticipant = voies.length
                     ? calculResultatsCategorie(participants, voies, competition.results.qualif).totauxParParticipant
                     : new Map();
 
                 document.title = 'Classement finale ' + cat.toUpperCase() + ' — ' + competition.event.name;
 
-                if (nbQualifies <= 0) {
+                if (nbQualifies <= 0 && !inclureHc) {
                     content.innerHTML = '<p>Aucun nombre de qualifiés configuré (onglet Configuration).</p>';
                     return;
                 }
@@ -97,7 +98,9 @@ print-classement.html et print-ordre-passage.html.
                 content.innerHTML = ['F', 'M'].map((sub) => {
                     const subParticipants = participants.filter((p) => p.subCategorie === sub);
                     const qualifClassement = classerParPoints(subParticipants, totauxParParticipant);
-                    const finalistes = qualifClassement.filter((entry) => entry.rang <= nbQualifies);
+                    const finalistes = qualifClassement.filter((entry) => entry.participant.horsClassement
+                        ? inclureHc && nbQualifies > 0 && entry.rangComplet <= nbQualifies
+                        : nbQualifies > 0 && entry.rang <= nbQualifies);
                     const classement = classerFinale(finalistes, resultatsFinale);
                     return `
                         <div class="classement-section">

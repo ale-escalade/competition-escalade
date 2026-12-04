@@ -78,7 +78,16 @@ function calculResultatsCategorie(participants, voies, resultatsParParticipant) 
     return { valeursZonesParVoie, totauxParParticipant };
 }
 
-/* Classement descendant par points, rang "sportif" (ex-aequo gardent le même rang, le suivant saute). */
+/* Classement descendant par points, rang "sportif" (ex-aequo gardent le même rang, le suivant
+ * saute). Les participants "hors classement" gardent leur place dans l'ordre des points (ils ne
+ * sont pas retirés de la liste) mais reçoivent le rang "HC" au lieu d'un numéro, et ne comptent pas
+ * dans la numérotation : le rang des autres compétiteurs reste celui qu'ils auraient sans eux.
+ *
+ * rangComplet : rang "sportif" hypothétique de CHAQUE participant (HC inclus) comme si personne
+ * n'était hors classement, c'est-à-dire la place qu'un HC aurait occupée s'il avait été classé
+ * normalement. Sert uniquement à déterminer, avec l'option "Prendre en compte les hors classement
+ * en finale", lesquels des HC auraient été parmi les qualifiés (rangComplet <= nombre de
+ * qualifiés) : voir #getFinalistesParGenre() dans js/results-panel.js. */
 function classerParPoints(participants, totauxParParticipant) {
     const classes = participants
         .map((p) => ({ participant: p, total: (totauxParParticipant.get(p.id) || {}).total || 0 }))
@@ -86,12 +95,24 @@ function classerParPoints(participants, totauxParParticipant) {
 
     let rang = 0;
     let dernierTotal = null;
+    let nbClasses = 0;
+    let rangComplet = 0;
+    let dernierTotalComplet = null;
     return classes.map((entry, index) => {
+        if (entry.total !== dernierTotalComplet) {
+            rangComplet = index + 1;
+            dernierTotalComplet = entry.total;
+        }
+
+        if (entry.participant.horsClassement) {
+            return { rang: 'HC', rangComplet, participant: entry.participant, total: entry.total };
+        }
         if (entry.total !== dernierTotal) {
-            rang = index + 1;
+            rang = nbClasses + 1;
             dernierTotal = entry.total;
         }
-        return { rang, participant: entry.participant, total: entry.total };
+        nbClasses++;
+        return { rang, rangComplet, participant: entry.participant, total: entry.total };
     });
 }
 
@@ -113,6 +134,8 @@ function parseTempsFinale(temps) {
  *   2. Ex-aequo -> rang de qualification (croissant, meilleur rang d'abord)
  *   3. Ex-aequo -> temps de finale (croissant, le plus rapide d'abord)
  * Rang "sportif" comme classerParPoints (ex-aequo stricts sur les 3 critères gardent le même rang).
+ * Comme en qualif, les "hors classement" (voir classerParPoints) gardent leur place dans l'ordre
+ * mais reçoivent le rang "HC" sans décaler le rang des autres finalistes.
  */
 function classerFinale(finalistes, resultatsFinale) {
     const classes = finalistes.map((f) => {
@@ -120,6 +143,9 @@ function classerFinale(finalistes, resultatsFinale) {
         return {
             participant: f.participant,
             qualifRang: f.rang,
+            /* Rang qualif numérique pour le tri/l'ex-aequo uniquement : "HC" n'a pas d'ordre
+             * numérique, on le traite comme le plus défavorable (Infinity) pour le départage. */
+            qualifRangTri: typeof f.rang === 'number' ? f.rang : Infinity,
             points: Number(r.points) || 0,
             temps: r.temps || '',
             tempsSecondes: parseTempsFinale(r.temps),
@@ -130,20 +156,31 @@ function classerFinale(finalistes, resultatsFinale) {
         if (b.points !== a.points) {
             return b.points - a.points;
         }
-        if (a.qualifRang !== b.qualifRang) {
-            return a.qualifRang - b.qualifRang;
+        if (a.qualifRangTri !== b.qualifRangTri) {
+            return a.qualifRangTri - b.qualifRangTri;
         }
         return a.tempsSecondes - b.tempsSecondes;
     });
 
     let rang = 0;
     let dernierKey = null;
-    return classes.map((entry, index) => {
-        const key = entry.points + '|' + entry.qualifRang + '|' + entry.tempsSecondes;
+    let nbClasses = 0;
+    return classes.map((entry) => {
+        if (entry.participant.horsClassement) {
+            return {
+                rang: 'HC',
+                participant: entry.participant,
+                points: entry.points,
+                temps: entry.temps,
+                qualifRang: entry.qualifRang,
+            };
+        }
+        const key = entry.points + '|' + entry.qualifRangTri + '|' + entry.tempsSecondes;
         if (key !== dernierKey) {
-            rang = index + 1;
+            rang = nbClasses + 1;
             dernierKey = key;
         }
+        nbClasses++;
         return {
             rang,
             participant: entry.participant,

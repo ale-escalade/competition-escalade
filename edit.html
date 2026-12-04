@@ -92,6 +92,13 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                                 <input type="number" id="cfg-nb-qualifies" min="0" step="1">
                                 <p class="hint">Met en surbrillance les N premiers de chaque genre dans le classement (0 = désactivé).</p>
                             </div>
+                            <div class="form-row" style="margin-top:14px;">
+                                <label>
+                                    <input type="checkbox" id="cfg-inclure-hc-finale">
+                                    Prendre en compte les hors classement en finale
+                                </label>
+                                <p class="hint">Les participants "Hors classement" sont inclus dans la saisie de la finale, en plus des qualifiés normaux.</p>
+                            </div>
                         </div>
                         <div class="split-sep"></div>
                         <div class="split-col">
@@ -148,6 +155,7 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                                     <th class="sortable" data-sort="licence">Licence</th>
                                     <th class="sortable" data-sort="neLe">Né le</th>
                                     <th>Remarque</th>
+                                    <th class="col-hc" title="Hors classement">HC</th>
                                     <th class="sortable" data-sort="source">Origine</th>
                                     <th></th>
                                 </tr>

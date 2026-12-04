@@ -135,6 +135,17 @@ class ConfigPanel {
                 this.onChange();
             }
         });
+
+        const inclureHcCheckbox = document.getElementById('cfg-inclure-hc-finale');
+        inclureHcCheckbox.checked = Boolean(competition.inclureHorsClassementFinale);
+
+        inclureHcCheckbox.addEventListener('change', () => {
+            competition.inclureHorsClassementFinale = inclureHcCheckbox.checked;
+            persist();
+            if (this.onChange) {
+                this.onChange();
+            }
+        });
     }
 
     renderCategColors() {

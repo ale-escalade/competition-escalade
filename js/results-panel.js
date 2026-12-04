@@ -696,13 +696,19 @@ class ResultsPanel {
 
     /* Finalistes par genre : les qualifiés de qualif (rang <= nombre de qualifiés configuré),
      * ex-aequo au-delà du seuil inclus (même rang = toujours qualifié). Ordre ascendant par rang
-     * qualif (meilleur en premier), comme retourné par classerParPoints. */
+     * qualif (meilleur en premier), comme retourné par classerParPoints.
+     * Avec l'option "Prendre en compte les hors classement en finale", un HC n'est ajouté que s'il
+     * aurait lui-même été parmi les qualifiés (rangComplet <= nombre de qualifiés), c'est-à-dire sa
+     * place dans l'ordre des points en comptant tout le monde normalement, HC inclus. */
     #getFinalistesParGenre(cat) {
         const nbQualifies = Number(this.competition.nbQualifies) || 0;
+        const inclureHc = Boolean(this.competition.inclureHorsClassementFinale);
         const classementParGenre = cat ? this.#getQualifClassementParGenre(cat) : { F: [], M: [] };
         const result = {};
         ['F', 'M'].forEach((sub) => {
-            result[sub] = nbQualifies > 0 ? classementParGenre[sub].filter((entry) => entry.rang <= nbQualifies) : [];
+            result[sub] = classementParGenre[sub].filter((entry) => entry.participant.horsClassement
+                ? inclureHc && nbQualifies > 0 && entry.rangComplet <= nbQualifies
+                : nbQualifies > 0 && entry.rang <= nbQualifies);
         });
         return result;
     }
