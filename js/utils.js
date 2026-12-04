@@ -494,8 +494,23 @@ function displayEventInfo(competition) {
     document.querySelectorAll('.event-lieu').forEach((el) => { el.innerHTML = competition.event.lieu; });
 }
 
+/* Le nombre de zones+top n'est plus unique pour toute la compétition (voir js/scoring.js) : la
+ * légende de la fiche navette affiche le maximum configuré sur les voies, pour couvrir toutes les
+ * performances possibles même si certaines voies ont moins de zones. */
+function maxNbZones(competition) {
+    let max = 3;
+    Object.values(competition.voiesByCategory || {}).forEach((voies) => {
+        (voies || []).forEach((voie) => {
+            if (voie.nbZones > max) {
+                max = voie.nbZones;
+            }
+        });
+    });
+    return max;
+}
+
 function displayNbZones(competition) {
-    const nb = Number(competition.nbZones) || 3;
+    const nb = maxNbZones(competition);
     const resultTable = document.createElement('table');
     resultTable.classList.add('nowrap');
     const resultTableTr = resultTable.insertRow();

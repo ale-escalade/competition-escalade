@@ -82,7 +82,7 @@ liste, pas une fiche par participant, donc une page dédiée légère est plus s
                     .filter((p) => (p.categorie || '').toLowerCase() === cat);
                 const nbQualifies = Number(competition.nbQualifies) || 0;
                 const totauxParParticipant = voies.length
-                    ? calculResultatsCategorie(participants, voies, competition.nbZones, competition.results.qualif).totauxParParticipant
+                    ? calculResultatsCategorie(participants, voies, competition.results.qualif).totauxParParticipant
                     : new Map();
 
                 document.title = 'Classement ' + cat.toUpperCase() + ' — ' + competition.event.name;
@@ -110,7 +110,7 @@ liste, pas une fiche par participant, donc une page dédiée légère est plus s
                                             const resultatsParticipant = competition.results.qualif[entry.participant.id] || {};
                                             const voieCells = voies.map((voie) => {
                                                 const r = resultatsParticipant[voie.id] || {};
-                                                return `<td>${formatPerfClassement(r.performance || 0, r.essais || 0, competition.nbZones)}</td>`;
+                                                return `<td>${formatPerfClassement(r.performance || 0, r.essais || 0, voie.nbZones)}</td>`;
                                             }).join('');
                                             return `
                                                 <tr class="${nbQualifies > 0 && entry.rang <= nbQualifies ? 'row-qualifie' : ''}">

@@ -82,7 +82,7 @@ print-classement.html et print-ordre-passage.html.
                     .filter((p) => (p.categorie || '').toLowerCase() === cat);
                 const nbQualifies = Number(competition.nbQualifies) || 0;
                 const totauxParParticipant = voies.length
-                    ? calculResultatsCategorie(participants, voies, competition.nbZones, competition.results.qualif).totauxParParticipant
+                    ? calculResultatsCategorie(participants, voies, competition.results.qualif).totauxParParticipant
                     : new Map();
 
                 document.title = 'Classement finale ' + cat.toUpperCase() + ' — ' + competition.event.name;

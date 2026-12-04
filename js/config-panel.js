@@ -7,7 +7,6 @@ class ConfigPanel {
         this.#initEvent();
         this.#initClubLogo();
         this.#initSponsorLogos();
-        this.#initNbZones();
         this.#initNbEssais();
         this.#initNbQualifies();
         this.renderCategColors();
@@ -100,25 +99,6 @@ class ConfigPanel {
                 };
                 reader.readAsDataURL(files[i]);
             }
-        });
-    }
-
-    #initNbZones() {
-        const competition = this.competition;
-        const persist = this.persist;
-        const radio = document.getElementById('cfg-nb-zone-' + competition.nbZones);
-        if (radio) {
-            radio.checked = true;
-        }
-
-        document.querySelectorAll('input[name="cfg-nb-zone"]').forEach((r) => {
-            r.addEventListener('change', () => {
-                competition.nbZones = Number(document.querySelector('input[name="cfg-nb-zone"]:checked').value);
-                persist();
-                if (this.onChange) {
-                    this.onChange();
-                }
-            });
         });
     }
 

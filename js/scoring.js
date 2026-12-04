@@ -53,7 +53,7 @@ function calculPointsVoie(performance, essais, valeursZones) {
  * participant. Retourne { valeursZonesParVoie, totauxParParticipant } où totauxParParticipant est
  * une Map(participantId -> { total, pointsParVoie }).
  */
-function calculResultatsCategorie(participants, voies, nbZones, resultatsParParticipant) {
+function calculResultatsCategorie(participants, voies, resultatsParParticipant) {
     const nbParticipants = participants.length;
 
     const valeursZonesParVoie = voies.map((voie) => {
@@ -61,7 +61,7 @@ function calculResultatsCategorie(participants, voies, nbZones, resultatsParPart
             const r = (resultatsParParticipant[p.id] || {})[voie.id];
             return (r && r.performance) || 0;
         });
-        return calculValeursZones(voie.valeur, nbZones, perfValues, nbParticipants);
+        return calculValeursZones(voie.valeur, voie.nbZones, perfValues, nbParticipants);
     });
 
     const totauxParParticipant = new Map();

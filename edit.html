@@ -65,25 +65,10 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                         </div>
                     </div>
 
-                    <div class="section-title">Zones &amp; couleurs des catégories</div>
+                    <div class="section-title">Essais &amp; couleurs des catégories</div>
                     <div class="split-row">
                         <div class="split-col">
-                            <div class="subsection-title">Nombre de zones</div>
-                            <div class="zone-radio-group">
-                                <label>
-                                    <input type="radio" name="cfg-nb-zone" id="cfg-nb-zone-3" value="3">
-                                    2 zones + top
-                                </label>
-                                <label>
-                                    <input type="radio" name="cfg-nb-zone" id="cfg-nb-zone-4" value="4">
-                                    3 zones + top
-                                </label>
-                                <label>
-                                    <input type="radio" name="cfg-nb-zone" id="cfg-nb-zone-5" value="5">
-                                    4 zones + top
-                                </label>
-                            </div>
-                            <div class="subsection-title" style="margin-top:20px;">Nombre d'essais max par voie</div>
+                            <div class="subsection-title">Nombre d'essais max par voie</div>
                             <div class="zone-radio-group">
                                 <label>
                                     <input type="radio" name="cfg-nb-essais" id="cfg-nb-essais-2" value="2">
@@ -240,7 +225,10 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                             <button type="button" class="btn btn-sm" data-resultats-view="classement">Classement</button>
                         </div>
                         <button type="button" class="btn btn-sm btn-danger" id="btn-reset-saisie">Réinitialiser la saisie</button>
-                        <button type="button" class="btn btn-sm" id="btn-export-resultats-xlsx">Exporter les résultats (xlsx)</button>
+                        <div class="resultats-export-group">
+                            <span class="categ-badge resultats-categ-badge hidden" id="resultats-categ-badge"></span>
+                            <button type="button" class="btn btn-sm" id="btn-export-resultats-xlsx">Exporter les résultats (xlsx)</button>
+                        </div>
                         <span class="sync-indicator" id="resultats-sync-indicator"></span>
                     </div>
 

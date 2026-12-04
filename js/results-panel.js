@@ -190,7 +190,7 @@ class ResultsPanel {
                 };
                 voies.forEach((voie, idx) => {
                     const r = resultatsParticipant[voie.id] || {};
-                    row['V' + (idx + 1)] = this.#formatPerfForExport(r.performance || 0, r.essais || 0, competition.nbZones);
+                    row['V' + (idx + 1)] = this.#formatPerfForExport(r.performance || 0, r.essais || 0, voie.nbZones);
                 });
                 row['Points'] = Number(entry.total.toFixed(2));
                 classementQualifRows.push(row);
@@ -286,6 +286,20 @@ class ResultsPanel {
             .sort((a, b) => a.subCategorie.localeCompare(b.subCategorie) || a.nom.localeCompare(b.nom) || a.prenom.localeCompare(b.prenom));
     }
 
+    /* Rappel visuel, en grand à côté des actions de la toolbar, de la catégorie actuellement
+     * sélectionnée : évite de saisir des résultats dans la mauvaise catégorie par inattention. */
+    #renderCategBadge() {
+        const badge = document.getElementById('resultats-categ-badge');
+        if (!this.currentCategorie) {
+            badge.textContent = '';
+            badge.classList.add('hidden');
+            return;
+        }
+        badge.textContent = this.currentCategorie.toUpperCase();
+        badge.dataset.badge = this.currentCategorie;
+        badge.classList.remove('hidden');
+    }
+
     #renderCategorieOptions() {
         const select = document.getElementById('resultats-categorie');
         const categories = this.#getCategories();
@@ -294,17 +308,20 @@ class ResultsPanel {
         if (categories.length === 0) {
             select.innerHTML = '';
             this.currentCategorie = null;
+            this.#renderCategBadge();
             return;
         }
 
         select.innerHTML = categories.map((c) => `<option value="${c}">${c.toUpperCase()}</option>`).join('');
         this.currentCategorie = categories.includes(previous) ? previous : categories[0];
         select.value = this.currentCategorie;
+        this.#renderCategBadge();
     }
 
     #initCategorieSelect() {
         document.getElementById('resultats-categorie').addEventListener('change', (e) => {
             this.currentCategorie = e.target.value;
+            this.#renderCategBadge();
             this.#closeResultatModal();
             this.#renderSaisie();
             this.#renderClassement();
@@ -412,11 +429,10 @@ class ResultsPanel {
         dblclickHint.classList.toggle('hidden', !isActive);
         wrap.classList.toggle('hidden', !isActive);
 
-        const nbZones = competition.nbZones;
         const nbEssaisMax = competition.nbEssaisMax;
         const participants = this.#getParticipantsForCategory(cat);
         const resultatsQualif = competition.results.qualif;
-        const { totauxParParticipant } = calculResultatsCategorie(participants, voies, nbZones, resultatsQualif);
+        const { totauxParParticipant } = calculResultatsCategorie(participants, voies, resultatsQualif);
 
         table.querySelector('thead').innerHTML = `
             <tr>
@@ -443,7 +459,7 @@ class ResultsPanel {
                     const r = resultatsParticipant[voie.id] || {};
                     const groupClass = `voie-group-${idx % 2}`;
                     return `
-                        <td class="${groupClass} col-perf"><select class="resultat-perf" data-participant="${p.id}" data-voie="${voie.id}">${this.#perfOptions(nbZones, r.performance || 0)}</select></td>
+                        <td class="${groupClass} col-perf"><select class="resultat-perf" data-participant="${p.id}" data-voie="${voie.id}">${this.#perfOptions(voie.nbZones, r.performance || 0)}</select></td>
                         <td class="${groupClass} col-essais"><select class="resultat-essais" data-participant="${p.id}" data-voie="${voie.id}">${this.#essaisOptions(nbEssaisMax, r.essais || 0)}</select></td>
                         <td class="resultat-points ${groupClass} col-points">${pointsParVoie[idx].toFixed(2)}</td>
                     `;
@@ -614,11 +630,10 @@ class ResultsPanel {
             return;
         }
 
-        const nbZones = competition.nbZones;
         const nbEssaisMax = competition.nbEssaisMax;
         const participants = this.#getParticipantsForCategory(cat);
         const resultatsQualif = competition.results.qualif;
-        const { totauxParParticipant } = calculResultatsCategorie(participants, voies, nbZones, resultatsQualif);
+        const { totauxParParticipant } = calculResultatsCategorie(participants, voies, resultatsQualif);
         const { total, pointsParVoie } = totauxParParticipant.get(participantId);
         const resultatsParticipant = resultatsQualif[participantId] || {};
 
@@ -632,7 +647,7 @@ class ResultsPanel {
             return `
                 <tr>
                     <td>Voie ${idx + 1} <span class="hint">(${voie.valeur} pts)</span></td>
-                    <td><select class="resultat-perf" data-participant="${participant.id}" data-voie="${voie.id}">${this.#perfOptions(nbZones, r.performance || 0)}</select></td>
+                    <td><select class="resultat-perf" data-participant="${participant.id}" data-voie="${voie.id}">${this.#perfOptions(voie.nbZones, r.performance || 0)}</select></td>
                     <td><select class="resultat-essais" data-participant="${participant.id}" data-voie="${voie.id}">${this.#essaisOptions(nbEssaisMax, r.essais || 0)}</select></td>
                     <td class="resultat-points">${pointsParVoie[idx].toFixed(2)}</td>
                 </tr>
@@ -668,7 +683,7 @@ class ResultsPanel {
         const voies = cat ? (competition.voiesByCategory[cat] || []) : [];
         const participants = cat ? this.#getParticipantsForCategory(cat) : [];
         const totauxParParticipant = voies.length
-            ? calculResultatsCategorie(participants, voies, competition.nbZones, competition.results.qualif).totauxParParticipant
+            ? calculResultatsCategorie(participants, voies, competition.results.qualif).totauxParParticipant
             : new Map();
 
         const result = {};
@@ -721,7 +736,7 @@ class ResultsPanel {
                     const resultatsParticipant = resultatsQualif[entry.participant.id] || {};
                     const voieCells = voies.map((voie) => {
                         const r = resultatsParticipant[voie.id] || {};
-                        return `<td>${formatPerfClassement(r.performance || 0, r.essais || 0, competition.nbZones)}</td>`;
+                        return `<td>${formatPerfClassement(r.performance || 0, r.essais || 0, voie.nbZones)}</td>`;
                     }).join('');
                     return `
                         <tr class="${nbQualifies > 0 && entry.rang <= nbQualifies ? 'row-qualifie' : ''}">

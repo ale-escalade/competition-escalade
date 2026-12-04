@@ -36,6 +36,19 @@ function normalizeCompetitionData(data) {
     if (data && !data.voiesByCategory) {
         data.voiesByCategory = {};
     }
+    /* Le nombre de zones+top était autrefois unique pour toute la compétition (data.nbZones) ;
+     * il se règle maintenant voie par voie. On reporte l'ancienne valeur globale sur chaque voie qui
+     * n'a pas encore la sienne, pour les compétitions créées avant ce changement. */
+    if (data && data.voiesByCategory) {
+        const legacyNbZones = Number(data.nbZones) || 3;
+        Object.values(data.voiesByCategory).forEach((voies) => {
+            (voies || []).forEach((voie) => {
+                if (!voie.nbZones) {
+                    voie.nbZones = legacyNbZones;
+                }
+            });
+        });
+    }
     if (data && !data.results) {
         data.results = { qualif: {} };
     }
@@ -66,7 +79,6 @@ function defaultCompetitionData(name, lieu) {
         sponsors: {
             logos: [SPONSOR_DEFAULT_LOGO],
         },
-        nbZones: 3,
         nbEssaisMax: 4,
         nbQualifies: 0,
         colorsCateg: {},

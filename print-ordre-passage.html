@@ -77,7 +77,7 @@ de passage"). Indépendante du système d'impression historique, comme print-cla
                     .filter((p) => (p.categorie || '').toLowerCase() === cat);
                 const nbQualifies = Number(competition.nbQualifies) || 0;
                 const totauxParParticipant = voies.length
-                    ? calculResultatsCategorie(participants, voies, competition.nbZones, competition.results.qualif).totauxParParticipant
+                    ? calculResultatsCategorie(participants, voies, competition.results.qualif).totauxParParticipant
                     : new Map();
 
                 document.title = 'Ordre de passage ' + cat.toUpperCase() + ' — ' + competition.event.name;
