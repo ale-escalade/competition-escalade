@@ -4,6 +4,8 @@
  * Google Sheets historique). Synchronisation optionnelle multi-appareils via js/results-sync.js.
  */
 class ResultsPanel {
+    static ESSAIS_ILLIMITE_CAP = 20;
+
     constructor(competitionId, competition, persist) {
         this.competitionId = competitionId;
         this.competition = competition;
@@ -367,9 +369,12 @@ class ResultsPanel {
         return opts;
     }
 
+    /* nbEssaisMax === -1 signifie "Illimité" (configuration) : un <select> doit malgré tout
+     * proposer une liste finie, donc on la borne à une valeur largement suffisante en pratique. */
     #essaisOptions(nbEssaisMax, selected) {
+        const max = nbEssaisMax === -1 ? ResultsPanel.ESSAIS_ILLIMITE_CAP : nbEssaisMax;
         let opts = '';
-        for (let n = 0; n <= nbEssaisMax; n++) {
+        for (let n = 0; n <= max; n++) {
             opts += `<option value="${n}"${n === selected ? ' selected' : ''}>${n}</option>`;
         }
         return opts;

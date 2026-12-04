@@ -81,8 +81,71 @@
     templateDossard.classList.add('hidden');
     templateTicket.classList.add('hidden');
 
+    /* Libellés des colonnes "essai" de la fiche navette, dérivés de la config de la compétition
+     * (onglet Configuration) : un seul essai -> une seule colonne "1er essai", "Illimité" (-1) ->
+     * une seule colonne "Illimité" (pas de liste sans fin sur une fiche papier), sinon une colonne
+     * par essai jusqu'au maximum configuré. */
+    function buildNavetteEssaisLabels(nbEssaisMax) {
+        if (nbEssaisMax === -1) {
+            return ['Illimité'];
+        }
+        if (!(nbEssaisMax > 1)) {
+            return ['1er essai'];
+        }
+        const labels = ['1er essai'];
+        for (let n = 2; n <= nbEssaisMax; n++) {
+            labels.push(n + 'ème essai');
+        }
+        return labels;
+    }
+
+    /* Reconstruit les cellules des 4 lignes d'un groupe de voies (en-tête "Voie N", en-tête
+     * "essai", "Résultat", "Signature") pour le nombre de colonnes essai actuellement configuré.
+     * trailingClubLogoHtml n'est fourni que pour le groupe Voie 4/5, qui se termine par la cellule
+     * du logo du club (rowspan sur les 4 lignes du groupe). */
+    function buildNavetteVoieGroupHtml(voieLabels, essaisLabels, trailingClubLogoHtml) {
+        const spacer = '<td class="w125"></td>';
+        const voieHeader = voieLabels
+            .map((label) => `<td class="bordered voie cell-head" colspan="${essaisLabels.length}">${label}</td>`)
+            .join(spacer);
+        const essaiHeader = voieLabels
+            .map(() => essaisLabels.map((label) => `<td class="bordered nb-essai cell-head">${label}</td>`).join(''))
+            .join(spacer);
+        const resultat = voieLabels
+            .map(() => essaisLabels.map(() => '<td class="bordered resultat"></td>').join(''))
+            .join(spacer);
+        const signature = voieLabels
+            .map(() => essaisLabels.map(() => '<td class="bordered"></td>').join(''))
+            .join(spacer);
+
+        return {
+            voieHeader: '<td></td>' + voieHeader + (trailingClubLogoHtml ? spacer + trailingClubLogoHtml : ''),
+            essaiHeader: '<td></td>' + essaiHeader,
+            resultat: '<td class="bordered cell-head">Résultat</td>' + resultat,
+            signature: '<td class="bordered cell-head">Signature</td>' + signature,
+        };
+    }
+
+    function updateNavetteEssaisColumns() {
+        const essaisLabels = buildNavetteEssaisLabels(competition.nbEssaisMax);
+        const clubLogoHtml = '<td colspan="3" rowspan="4"><div class="club-logo"></div></td>';
+
+        const group1 = buildNavetteVoieGroupHtml(['Voie 1', 'Voie 2', 'Voie 3'], essaisLabels, null);
+        document.getElementById('navette-voie-row-1').innerHTML = group1.voieHeader;
+        document.getElementById('navette-essai-row-1').innerHTML = group1.essaiHeader;
+        document.getElementById('navette-resultat-row-1').innerHTML = group1.resultat;
+        document.getElementById('navette-signature-row-1').innerHTML = group1.signature;
+
+        const group2 = buildNavetteVoieGroupHtml(['Voie 4', 'Voie 5'], essaisLabels, clubLogoHtml);
+        document.getElementById('navette-voie-row-2').innerHTML = group2.voieHeader;
+        document.getElementById('navette-essai-row-2').innerHTML = group2.essaiHeader;
+        document.getElementById('navette-resultat-row-2').innerHTML = group2.resultat;
+        document.getElementById('navette-signature-row-2').innerHTML = group2.signature;
+    }
+
     function generateNavette() {
         setPageSizeA4();
+        updateNavetteEssaisColumns();
         const choicePagesNavette = document.getElementById('choice-pages-navette');
 
         Object.entries(listByCategories).forEach(([cat, subCats]) => {
