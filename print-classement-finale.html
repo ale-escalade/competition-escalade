@@ -1,0 +1,129 @@
+<!--
+Page d'impression du classement de la finale (onglet Résultats > Finale > Classement >
+"Imprimer le classement"). Indépendante du système d'impression historique, comme
+print-classement.html et print-ordre-passage.html.
+-->
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Classement finale — Générateur de fiches</title>
+        <link rel="stylesheet" href="css/app.css">
+        <style>
+            body {
+                background: #fff;
+            }
+
+            .print-page {
+                max-width: 900px;
+                margin: 0 auto;
+                padding: 28px;
+            }
+
+            .classement-section {
+                margin-bottom: 40px;
+            }
+
+            .classement-section h1 {
+                font-size: 1.5rem;
+                margin-bottom: 16px;
+            }
+
+            @media print {
+                .hidden-for-print {
+                    display: none !important;
+                }
+
+                .print-page {
+                    padding: 0;
+                }
+
+                .classement-section:not(:last-child) {
+                    break-after: page;
+                    page-break-after: always;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="print-page">
+            <div class="hidden-for-print" style="margin-bottom:20px;">
+                <button type="button" class="btn btn-primary" id="btn-print" onclick="window.print()">Imprimer</button>
+            </div>
+            <div id="print-content"></div>
+        </div>
+
+        <script src="js/utils.js"></script>
+        <script src="js/store.js"></script>
+        <script src="js/scoring.js"></script>
+        <script>
+            (function () {
+                function escapeHtml(str) {
+                    const div = document.createElement('div');
+                    div.textContent = str == null ? '' : str;
+                    return div.innerHTML;
+                }
+
+                const params = new URLSearchParams(window.location.search);
+                const competitionId = params.get('id');
+                const cat = params.get('cat');
+                const content = document.getElementById('print-content');
+                const competition = competitionId ? CompetitionStore.load(competitionId) : null;
+
+                if (!competition || !cat) {
+                    content.innerHTML = '<p>Compétition ou catégorie introuvable.</p>';
+                    return;
+                }
+
+                const voies = competition.voiesByCategory[cat] || [];
+                const participants = (competition.participants || [])
+                    .filter((p) => (p.categorie || '').toLowerCase() === cat);
+                const nbQualifies = Number(competition.nbQualifies) || 0;
+                const totauxParParticipant = voies.length
+                    ? calculResultatsCategorie(participants, voies, competition.nbZones, competition.results.qualif).totauxParParticipant
+                    : new Map();
+
+                document.title = 'Classement finale ' + cat.toUpperCase() + ' — ' + competition.event.name;
+
+                if (nbQualifies <= 0) {
+                    content.innerHTML = '<p>Aucun nombre de qualifiés configuré (onglet Configuration).</p>';
+                    return;
+                }
+
+                const resultatsFinale = competition.results.finale || {};
+
+                content.innerHTML = ['F', 'M'].map((sub) => {
+                    const subParticipants = participants.filter((p) => p.subCategorie === sub);
+                    const qualifClassement = classerParPoints(subParticipants, totauxParParticipant);
+                    const finalistes = qualifClassement.filter((entry) => entry.rang <= nbQualifies);
+                    const classement = classerFinale(finalistes, resultatsFinale);
+                    return `
+                        <div class="classement-section">
+                            <h1>Résultats finale ${escapeHtml(cat.toUpperCase())} ${genreLabel(sub)}</h1>
+                            <table class="data-table">
+                                <thead><tr><th>#</th><th>Nom</th><th>Prénom</th><th>Doss.</th><th>Club</th><th>Points</th><th>Position qualif</th><th>Temps</th></tr></thead>
+                                <tbody>
+                                    ${classement.length === 0
+                                        ? '<tr><td colspan="8" class="hint">Aucun finaliste.</td></tr>'
+                                        : classement.map((entry) => `
+                                            <tr class="${entry.rang <= 3 ? 'row-podium' : ''}">
+                                                <td>${entry.rang}</td>
+                                                <td>${escapeHtml(entry.participant.nom)}</td>
+                                                <td>${escapeHtml(entry.participant.prenom)}</td>
+                                                <td>${entry.participant.dossard || ''}</td>
+                                                <td class="col-club-classement">${escapeHtml(entry.participant.club || '')}</td>
+                                                <td>${entry.points}</td>
+                                                <td>${entry.qualifRang}</td>
+                                                <td>${escapeHtml(entry.temps || '')}</td>
+                                            </tr>
+                                        `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }).join('');
+            })();
+        </script>
+    </body>
+</html>

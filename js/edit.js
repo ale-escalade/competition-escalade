@@ -43,15 +43,26 @@
             document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById(btn.dataset.tab).classList.add('active');
+            /* L'onglet Résultats a besoin d'un maximum de largeur pour afficher les voies sans
+             * scroll : il passe l'app en pleine largeur, les autres onglets restent centrés. */
+            document.querySelector('.app-main').classList.toggle('app-main-wide', btn.dataset.tab === 'tab-resultats');
         });
     });
 
     const configPanel = new ConfigPanel(competition, persist);
     const linksPanel = new LinksPanel(competition, persist);
+    const voiesPanel = new VoiesPanel(competition, persist);
+    const resultsPanel = new ResultsPanel(competitionId, competition, persist);
+    voiesPanel.onChange = () => resultsPanel.render();
+    configPanel.onChange = () => resultsPanel.render();
     const participantsPanel = new ParticipantsPanel(
         competition,
         persist,
-        () => configPanel.renderCategColors(),
+        () => {
+            configPanel.renderCategColors();
+            voiesPanel.render();
+            resultsPanel.render();
+        },
         (selectedCount) => updateSplitButtons(selectedCount)
     );
 

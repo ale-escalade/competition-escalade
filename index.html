@@ -34,7 +34,37 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
             </div>
 
             <div id="competitions-grid" class="competitions-grid"></div>
+
+            <div class="card card-pad" style="margin-top:24px;">
+                <div class="section-title">Synchronisation en direct (optionnel)</div>
+                <p class="hint">Un seul projet Firebase sert pour toutes les compétitions du club : ce réglage s'applique donc à toute l'application, pas à une compétition en particulier.</p>
+                <p class="hint" id="sync-status-text"></p>
+                <button type="button" class="btn btn-sm" id="btn-configure-sync">Configurer Firebase</button>
+                <div class="hidden" id="sync-bulk-actions" style="margin-top:10px;">
+                    <p class="hint">Ces deux boutons synchronisent les compétitions elles-mêmes (configuration, participants, voies...) en plus de leurs résultats de qualif — utile pour partager une compétition créée sur un appareil avec les autres.</p>
+                    <button type="button" class="btn btn-sm" id="btn-force-push-sync">Forcer la synchro de toutes les compétitions vers Firebase</button>
+                    <button type="button" class="btn btn-sm" id="btn-pull-sync">Récupérer toutes les compétitions depuis Firebase</button>
+                    <p class="hint" id="sync-bulk-feedback"></p>
+                </div>
+            </div>
         </main>
+
+        <div class="modal-backdrop hidden" id="modal-sync-config">
+            <div class="modal">
+                <h2>Synchronisation en direct (Firebase)</h2>
+                <p class="hint">Colle ici la configuration de ton projet Firebase (Firestore), trouvable dans les paramètres du projet sur la console Firebase. Ces identifiants ne sont pas secrets : ce sont les règles de sécurité Firestore qui protègent les données, pas cette configuration.</p>
+                <div class="form-row">
+                    <label for="sync-config-json">Configuration Firebase (JSON)</label>
+                    <textarea id="sync-config-json" rows="8" placeholder='{&#10;  "apiKey": "...",&#10;  "authDomain": "...",&#10;  "projectId": "...",&#10;  "appId": "..."&#10;}'></textarea>
+                </div>
+                <p class="hint" id="sync-config-error"></p>
+                <div class="modal-actions">
+                    <button class="btn" id="btn-cancel-sync-config">Annuler</button>
+                    <button class="btn btn-danger" id="btn-disable-sync">Désactiver la synchro</button>
+                    <button class="btn btn-primary" id="btn-save-sync-config">Enregistrer</button>
+                </div>
+            </div>
+        </div>
 
         <div class="modal-backdrop hidden" id="modal-new-competition">
             <div class="modal">
@@ -56,6 +86,7 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
 
         <script src="js/utils.js"></script>
         <script src="js/store.js"></script>
+        <script src="js/results-sync.js"></script>
         <script src="js/home.js"></script>
     </body>
 </html>
