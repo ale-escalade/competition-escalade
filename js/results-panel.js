@@ -37,6 +37,7 @@ class ResultsPanel {
         this.#initPrintOrdrePassageButton();
         this.#initPrintClassementFinaleButton();
         this.#initResetButton();
+        this.#initExportButton();
         this.render();
         this.#subscribeSync();
     }
@@ -117,6 +118,145 @@ class ResultsPanel {
                     });
             }
         });
+    }
+
+    /* Libellé court texte brut de la performance sur une voie pour l'export xlsx (équivalent de
+     * formatPerfClassement() dans js/scoring.js, mais sans le HTML <sup>, qu'un tableur n'affiche
+     * pas). */
+    #formatPerfForExport(performance, essais, nbZones) {
+        if (!(performance > 0)) {
+            return '-';
+        }
+        const label = performance === nbZones ? 'T' : 'Z' + performance;
+        return label + ' (' + (essais || 0) + ')';
+    }
+
+    #initExportButton() {
+        document.getElementById('btn-export-resultats-xlsx').addEventListener('click', () => {
+            this.#exportResultatsXlsx();
+        });
+    }
+
+    /* Export de la catégorie actuellement sélectionnée (comme le reste de l'onglet Résultats :
+     * saisie, classement, impression...) en un classeur xlsx à 4 onglets : saisie et classement de
+     * qualif, saisie et classement de finale. */
+    #exportResultatsXlsx() {
+        const competition = this.competition;
+        const cat = this.currentCategorie;
+        if (!cat) {
+            window.alert('Choisis d\'abord une catégorie à exporter.');
+            return;
+        }
+
+        const voies = competition.voiesByCategory[cat] || [];
+        const participants = this.#getParticipantsForCategory(cat);
+        const resultatsQualif = competition.results.qualif;
+        const resultatsFinale = competition.results.finale;
+
+        const qualifRows = participants.map((p) => {
+            const resultatsParticipant = resultatsQualif[p.id] || {};
+            const row = {
+                'Genre': genreLabel(p.subCategorie),
+                'Dossard': p.dossard || '',
+                'Nom': p.nom,
+                'Prénom': p.prenom,
+                'Club': p.club || '',
+            };
+            voies.forEach((voie, idx) => {
+                const r = resultatsParticipant[voie.id] || {};
+                row['V' + (idx + 1) + ' Perf'] = r.performance || 0;
+                row['V' + (idx + 1) + ' Essais'] = r.essais || 0;
+            });
+            return row;
+        });
+
+        const classementQualifRows = [];
+        const finaleRows = [];
+        const classementFinaleRows = [];
+
+        const classementParGenre = this.#getQualifClassementParGenre(cat);
+        const finalistesParGenre = this.#getFinalistesParGenre(cat);
+
+        ['F', 'M'].forEach((sub) => {
+            classementParGenre[sub].forEach((entry) => {
+                const resultatsParticipant = resultatsQualif[entry.participant.id] || {};
+                const row = {
+                    'Genre': genreLabel(sub),
+                    'Rang': entry.rang,
+                    'Dossard': entry.participant.dossard || '',
+                    'Nom': entry.participant.nom,
+                    'Prénom': entry.participant.prenom,
+                    'Club': entry.participant.club || '',
+                };
+                voies.forEach((voie, idx) => {
+                    const r = resultatsParticipant[voie.id] || {};
+                    row['V' + (idx + 1)] = this.#formatPerfForExport(r.performance || 0, r.essais || 0, competition.nbZones);
+                });
+                row['Points'] = Number(entry.total.toFixed(2));
+                classementQualifRows.push(row);
+            });
+
+            finalistesParGenre[sub].forEach((entry) => {
+                const r = resultatsFinale[entry.participant.id] || {};
+                finaleRows.push({
+                    'Genre': genreLabel(sub),
+                    'Rang qualif': entry.rang,
+                    'Dossard': entry.participant.dossard || '',
+                    'Nom': entry.participant.nom,
+                    'Prénom': entry.participant.prenom,
+                    'Club': entry.participant.club || '',
+                    'Points': r.points != null ? r.points : '',
+                    'Temps': r.temps || '',
+                });
+            });
+
+            classerFinale(finalistesParGenre[sub], resultatsFinale).forEach((entry) => {
+                classementFinaleRows.push({
+                    'Genre': genreLabel(sub),
+                    'Rang': entry.rang,
+                    'Dossard': entry.participant.dossard || '',
+                    'Nom': entry.participant.nom,
+                    'Prénom': entry.participant.prenom,
+                    'Club': entry.participant.club || '',
+                    'Points': entry.points,
+                    'Position qualif': entry.qualifRang,
+                    'Temps': entry.temps || '',
+                });
+            });
+        });
+
+        if (qualifRows.length === 0) {
+            window.alert('Aucun participant dans cette catégorie à exporter.');
+            return;
+        }
+
+        const voieHeaderPairs = voies.map((voie, idx) => ['V' + (idx + 1) + ' Perf', 'V' + (idx + 1) + ' Essais']).flat();
+        const voieHeaderSingle = voies.map((voie, idx) => 'V' + (idx + 1));
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(
+            workbook,
+            XLSX.utils.json_to_sheet(qualifRows, { header: ['Genre', 'Dossard', 'Nom', 'Prénom', 'Club', ...voieHeaderPairs] }),
+            'Qualif'
+        );
+        XLSX.utils.book_append_sheet(
+            workbook,
+            XLSX.utils.json_to_sheet(classementQualifRows, { header: ['Genre', 'Rang', 'Dossard', 'Nom', 'Prénom', 'Club', ...voieHeaderSingle, 'Points'] }),
+            'Classement qualif'
+        );
+        XLSX.utils.book_append_sheet(
+            workbook,
+            XLSX.utils.json_to_sheet(finaleRows, { header: ['Genre', 'Rang qualif', 'Dossard', 'Nom', 'Prénom', 'Club', 'Points', 'Temps'] }),
+            'Finale'
+        );
+        XLSX.utils.book_append_sheet(
+            workbook,
+            XLSX.utils.json_to_sheet(classementFinaleRows, { header: ['Genre', 'Rang', 'Dossard', 'Nom', 'Prénom', 'Club', 'Points', 'Position qualif', 'Temps'] }),
+            'Classement final'
+        );
+
+        const fileSuffix = (competition.event.name || 'competition').replace(/[^a-z0-9]+/gi, '_');
+        XLSX.writeFile(workbook, 'Resultats_' + fileSuffix + '_' + cat.toUpperCase() + '.xlsx', { compression: true });
     }
 
     render() {
