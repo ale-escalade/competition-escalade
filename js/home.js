@@ -175,6 +175,10 @@
         const error = document.getElementById('sync-config-error');
         const bulkActions = document.getElementById('sync-bulk-actions');
         const bulkFeedback = document.getElementById('sync-bulk-feedback');
+        const btnShare = document.getElementById('btn-share-app');
+        const shareModal = document.getElementById('modal-share-app');
+        const shareLinkInput = document.getElementById('share-app-link');
+        const shareFeedback = document.getElementById('share-app-feedback');
 
         /* Pousse chaque compétition locale (configuration complète + résultats de qualif) sur
          * Firebase, pour la partager avec les autres appareils : sa seule existence locale, pas
@@ -225,18 +229,115 @@
             ));
         }
 
-        const refreshStatus = () => {
+        /*
+         * Partage de l'app avec la config Firebase déjà intégrée (lien "prêt à l'emploi" pour les
+         * autres membres de la table de marque, qui n'ont ainsi ni le lien ni la config à saisir à
+         * la main). La config n'est pas plus secrète qu'en saisie manuelle (voir la note de la
+         * modale "Configurer Firebase") : ce sont les règles de sécurité Firestore qui protègent
+         * les données, pas ces identifiants.
+         */
+        function buildShareUrl(config) {
+            const url = new URL(window.location.href);
+            url.hash = '';
+            url.search = '';
+            url.searchParams.set('syncConfig', btoa(JSON.stringify(config)));
+            return url.toString();
+        }
+
+        /* Si l'URL contient une config Firebase partagée (voir buildShareUrl), l'enregistre et
+         * rapatrie aussitôt les compétitions existantes — comme à l'activation manuelle de la
+         * synchro, mais avec un pull plutôt qu'un push puisqu'un appareil qui reçoit ce lien n'a en
+         * général encore aucune compétition en local. Nettoie l'URL dans tous les cas (avant même de
+         * savoir si le décodage réussit), pour ne jamais laisser la config dans l'historique. */
+        function applyIncomingShareLink() {
+            const params = new URLSearchParams(window.location.search);
+            const encoded = params.get('syncConfig');
+            if (!encoded) {
+                return;
+            }
+
+            params.delete('syncConfig');
+            const query = params.toString();
+            window.history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+
+            let config;
+            try {
+                config = JSON.parse(atob(encoded));
+            } catch (e) {
+                return;
+            }
+            if (!config || !config.apiKey || !config.projectId) {
+                return;
+            }
+
+            ResultsSync.saveConfig(config);
+            refreshStatus();
+            bulkFeedback.textContent = '🔄 Récupération des compétitions depuis Firebase…';
+            pullAllCompetitions()
+                .then(() => {
+                    bulkFeedback.textContent = '✅ Compétitions récupérées depuis Firebase.';
+                    render();
+                })
+                .catch((err) => {
+                    console.error('Échec de la récupération depuis Firebase :', err);
+                    bulkFeedback.textContent = '⚠️ Échec de la récupération' + (err && err.message ? ' : ' + err.message : '.');
+                });
+        }
+
+        function refreshStatus() {
             if (ResultsSync.isConfigured()) {
                 statusText.textContent = 'Synchronisation Firebase active : les résultats saisis sont partagés en direct entre les appareils.';
                 btnConfigure.textContent = 'Modifier la configuration';
+                btnShare.classList.remove('hidden');
                 bulkActions.classList.remove('hidden');
             } else {
                 statusText.textContent = 'Non configurée — la saisie reste locale à cet ordinateur.';
                 btnConfigure.textContent = 'Configurer Firebase';
+                btnShare.classList.add('hidden');
                 bulkActions.classList.add('hidden');
             }
-        };
+        }
         refreshStatus();
+        applyIncomingShareLink();
+
+        btnShare.addEventListener('click', () => {
+            const config = ResultsSync.getConfig();
+            if (!config) {
+                window.alert('Configure d\'abord Firebase avant de partager l\'app.');
+                return;
+            }
+            shareLinkInput.value = buildShareUrl(config);
+            shareFeedback.textContent = '';
+            shareModal.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-close-share-app').addEventListener('click', () => shareModal.classList.add('hidden'));
+        shareModal.addEventListener('click', (e) => {
+            if (e.target === shareModal) {
+                shareModal.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('btn-copy-share-link').addEventListener('click', () => {
+            shareLinkInput.select();
+            shareLinkInput.setSelectionRange(0, shareLinkInput.value.length);
+
+            const fallbackCopy = () => {
+                try {
+                    return document.execCommand('copy') ? Promise.resolve() : Promise.reject(new Error('Échec de la copie'));
+                } catch (e) {
+                    return Promise.reject(e);
+                }
+            };
+
+            const copyPromise = navigator.clipboard && navigator.clipboard.writeText
+                ? navigator.clipboard.writeText(shareLinkInput.value).catch(fallbackCopy)
+                : fallbackCopy();
+
+            copyPromise
+                .then(() => { shareFeedback.textContent = '✅ Lien copié dans le presse-papiers.'; })
+                .catch(() => { shareFeedback.textContent = '⚠️ Impossible de copier automatiquement : sélectionne et copie le lien manuellement.'; });
+        });
 
         document.getElementById('btn-force-push-sync').addEventListener('click', () => {
             bulkFeedback.textContent = '🔄 Envoi en cours…';

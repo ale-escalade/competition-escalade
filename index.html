@@ -40,6 +40,7 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                 <p class="hint">Un seul projet Firebase sert pour toutes les compétitions du club : ce réglage s'applique donc à toute l'application, pas à une compétition en particulier.</p>
                 <p class="hint" id="sync-status-text"></p>
                 <button type="button" class="btn btn-sm" id="btn-configure-sync">Configurer Firebase</button>
+                <button type="button" class="btn btn-sm hidden" id="btn-share-app">Partager l'app (avec la config Firebase)</button>
                 <div class="hidden" id="sync-bulk-actions" style="margin-top:10px;">
                     <p class="hint">Ces deux boutons synchronisent les compétitions elles-mêmes (configuration, participants, voies...) en plus de leurs résultats de qualif — utile pour partager une compétition créée sur un appareil avec les autres.</p>
                     <button type="button" class="btn btn-sm" id="btn-force-push-sync">Forcer la synchro de toutes les compétitions vers Firebase</button>
@@ -62,6 +63,22 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                     <button class="btn" id="btn-cancel-sync-config">Annuler</button>
                     <button class="btn btn-danger" id="btn-disable-sync">Désactiver la synchro</button>
                     <button class="btn btn-primary" id="btn-save-sync-config">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-backdrop hidden" id="modal-share-app">
+            <div class="modal">
+                <h2>Partager l'app</h2>
+                <p class="hint">Ce lien ouvre l'app avec la configuration Firebase déjà intégrée : la personne qui l'ouvre n'a rien à saisir, la synchro se configure toute seule et récupère les compétitions existantes. Pratique pour l'envoyer aux autres membres de la table de marque, mais à ne partager qu'avec des personnes de confiance (le lien donne accès à la synchro comme n'importe quel appareil déjà configuré).</p>
+                <div class="form-row">
+                    <label for="share-app-link">Lien à partager</label>
+                    <input type="text" id="share-app-link" readonly>
+                </div>
+                <p class="hint" id="share-app-feedback"></p>
+                <div class="modal-actions">
+                    <button class="btn" id="btn-close-share-app">Fermer</button>
+                    <button class="btn btn-primary" id="btn-copy-share-link">Copier le lien</button>
                 </div>
             </div>
         </div>
