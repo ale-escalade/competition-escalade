@@ -162,5 +162,146 @@
         reader.readAsText(file);
     });
 
+    /*
+     * Synchronisation en direct (Firebase) : réglage global à toute l'application (un seul projet
+     * Firebase sert pour toutes les compétitions du club, voir js/results-sync.js), donc configuré
+     * ici depuis l'accueil plutôt que dans l'onglet Résultats de chaque compétition.
+     */
+    (function initSyncUi() {
+        const statusText = document.getElementById('sync-status-text');
+        const btnConfigure = document.getElementById('btn-configure-sync');
+        const syncModal = document.getElementById('modal-sync-config');
+        const textarea = document.getElementById('sync-config-json');
+        const error = document.getElementById('sync-config-error');
+        const bulkActions = document.getElementById('sync-bulk-actions');
+        const bulkFeedback = document.getElementById('sync-bulk-feedback');
+
+        /* Pousse chaque compétition locale (configuration complète + résultats de qualif) sur
+         * Firebase, pour la partager avec les autres appareils : sa seule existence locale, pas
+         * seulement sa saisie en cours. Aussi appelé une fois à l'activation de la synchro, pour ne
+         * pas qu'un abonnement aux résultats écrase une compétition avec un document encore vide. */
+        function pushAllCompetitions() {
+            return Promise.all(CompetitionStore.listCompetitions().map((comp) => {
+                const data = CompetitionStore.load(comp.id);
+                if (!data) {
+                    return Promise.resolve();
+                }
+                return Promise.all([
+                    ResultsSync.pushCompetitionConfig(comp.id, data),
+                    ResultsSync.pushAll(comp.id, data.results.qualif),
+                ]);
+            }));
+        }
+
+        /* Rapatrie depuis Firebase la configuration complète et les résultats de qualif de toutes
+         * les compétitions connues du projet Firebase, y compris celles qui n'existent pas encore
+         * en local (créées sur un autre appareil) : elles sont alors ajoutées à l'index local. Les
+         * résultats de finale, non synchronisés, sont préservés quand la compétition existe déjà. */
+        function pullAllCompetitions() {
+            return ResultsSync.listRemoteCompetitions().then((remoteCompetitions) => Promise.all(
+                remoteCompetitions.map(({ id, config }) => ResultsSync.pullOnce(id).then((remoteQualif) => {
+                    const existing = CompetitionStore.load(id);
+                    const data = normalizeCompetitionData({
+                        ...config,
+                        results: {
+                            qualif: remoteQualif || {},
+                            finale: (existing && existing.results.finale) || {},
+                        },
+                    });
+                    CompetitionStore.save(id, data);
+
+                    const index = CompetitionStore.listCompetitions();
+                    if (!index.some((c) => c.id === id)) {
+                        index.push({
+                            id,
+                            name: data.event.name,
+                            lieu: data.event.lieu,
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                        });
+                        CompetitionStore.saveIndex(index);
+                    }
+                }))
+            ));
+        }
+
+        const refreshStatus = () => {
+            if (ResultsSync.isConfigured()) {
+                statusText.textContent = 'Synchronisation Firebase active : les résultats saisis sont partagés en direct entre les appareils.';
+                btnConfigure.textContent = 'Modifier la configuration';
+                bulkActions.classList.remove('hidden');
+            } else {
+                statusText.textContent = 'Non configurée — la saisie reste locale à cet ordinateur.';
+                btnConfigure.textContent = 'Configurer Firebase';
+                bulkActions.classList.add('hidden');
+            }
+        };
+        refreshStatus();
+
+        document.getElementById('btn-force-push-sync').addEventListener('click', () => {
+            bulkFeedback.textContent = '🔄 Envoi en cours…';
+            pushAllCompetitions()
+                .then(() => { bulkFeedback.textContent = '✅ Toutes les compétitions ont été envoyées sur Firebase.'; })
+                .catch((err) => {
+                    console.error('Échec de l\'envoi vers Firebase :', err);
+                    bulkFeedback.textContent = '⚠️ Échec de l\'envoi' + (err && err.message ? ' : ' + err.message : '.');
+                });
+        });
+
+        document.getElementById('btn-pull-sync').addEventListener('click', () => {
+            if (!window.confirm('Remplacer la configuration et les résultats de qualification locaux de toutes les compétitions par ceux de Firebase (et ajouter celles créées sur un autre appareil) ? Les saisies locales non envoyées seront perdues.')) {
+                return;
+            }
+            bulkFeedback.textContent = '🔄 Récupération en cours…';
+            pullAllCompetitions()
+                .then(() => {
+                    bulkFeedback.textContent = '✅ Toutes les compétitions ont été mises à jour depuis Firebase.';
+                    render();
+                })
+                .catch((err) => {
+                    console.error('Échec de la récupération depuis Firebase :', err);
+                    bulkFeedback.textContent = '⚠️ Échec de la récupération' + (err && err.message ? ' : ' + err.message : '.');
+                });
+        });
+
+        btnConfigure.addEventListener('click', () => {
+            const config = ResultsSync.getConfig();
+            textarea.value = config ? JSON.stringify(config, null, 2) : '';
+            error.textContent = '';
+            syncModal.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-cancel-sync-config').addEventListener('click', () => syncModal.classList.add('hidden'));
+        syncModal.addEventListener('click', (e) => {
+            if (e.target === syncModal) {
+                syncModal.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('btn-disable-sync').addEventListener('click', () => {
+            ResultsSync.disable();
+            refreshStatus();
+            syncModal.classList.add('hidden');
+        });
+
+        document.getElementById('btn-save-sync-config').addEventListener('click', () => {
+            let config;
+            try {
+                config = JSON.parse(textarea.value);
+            } catch (e) {
+                error.textContent = 'JSON invalide.';
+                return;
+            }
+            if (!config.apiKey || !config.projectId) {
+                error.textContent = 'La configuration doit au moins contenir "apiKey" et "projectId".';
+                return;
+            }
+            ResultsSync.saveConfig(config);
+            pushAllCompetitions().catch((err) => console.error('Échec de l\'envoi initial vers Firebase :', err));
+            refreshStatus();
+            syncModal.classList.add('hidden');
+        });
+    })();
+
     render();
 })();

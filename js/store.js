@@ -33,6 +33,24 @@ function normalizeCompetitionData(data) {
     if (data && !Array.isArray(data.links)) {
         data.links = [];
     }
+    if (data && !data.voiesByCategory) {
+        data.voiesByCategory = {};
+    }
+    if (data && !data.results) {
+        data.results = { qualif: {} };
+    }
+    if (data && !data.results.qualif) {
+        data.results.qualif = {};
+    }
+    if (data && !data.results.finale) {
+        data.results.finale = {};
+    }
+    if (data && !data.nbEssaisMax) {
+        data.nbEssaisMax = 4;
+    }
+    if (data && data.nbQualifies === undefined) {
+        data.nbQualifies = 0;
+    }
     return data;
 }
 
@@ -49,11 +67,15 @@ function defaultCompetitionData(name, lieu) {
             logos: [SPONSOR_DEFAULT_LOGO],
         },
         nbZones: 3,
+        nbEssaisMax: 4,
+        nbQualifies: 0,
         colorsCateg: {},
         participants: [],
         dossardBlocks: {},
         nextBlockBase: 100,
         links: [],
+        voiesByCategory: {},
+        results: { qualif: {}, finale: {} },
     };
 }
 

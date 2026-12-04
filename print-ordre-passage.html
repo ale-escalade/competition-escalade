@@ -1,0 +1,125 @@
+<!--
+Page d'impression de l'ordre de passage de la finale (onglet Résultats > Finale > "Imprimer l'ordre
+de passage"). Indépendante du système d'impression historique, comme print-classement.html.
+-->
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ordre de passage — Générateur de fiches</title>
+        <link rel="stylesheet" href="css/app.css">
+        <style>
+            body {
+                background: #fff;
+            }
+
+            .print-page {
+                max-width: 900px;
+                margin: 0 auto;
+                padding: 28px;
+            }
+
+            .print-page h1 {
+                font-size: 1.5rem;
+                margin-bottom: 16px;
+            }
+
+            table.data-table td.col-ordre {
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+            }
+
+            @media print {
+                .hidden-for-print {
+                    display: none !important;
+                }
+
+                .print-page {
+                    padding: 0;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="print-page">
+            <div class="hidden-for-print" style="margin-bottom:20px;">
+                <button type="button" class="btn btn-primary" id="btn-print" onclick="window.print()">Imprimer</button>
+            </div>
+            <div id="print-content"></div>
+        </div>
+
+        <script src="js/utils.js"></script>
+        <script src="js/store.js"></script>
+        <script src="js/scoring.js"></script>
+        <script>
+            (function () {
+                function escapeHtml(str) {
+                    const div = document.createElement('div');
+                    div.textContent = str == null ? '' : str;
+                    return div.innerHTML;
+                }
+
+                const params = new URLSearchParams(window.location.search);
+                const competitionId = params.get('id');
+                const cat = params.get('cat');
+                const content = document.getElementById('print-content');
+                const competition = competitionId ? CompetitionStore.load(competitionId) : null;
+
+                if (!competition || !cat) {
+                    content.innerHTML = '<p>Compétition ou catégorie introuvable.</p>';
+                    return;
+                }
+
+                const voies = competition.voiesByCategory[cat] || [];
+                const participants = (competition.participants || [])
+                    .filter((p) => (p.categorie || '').toLowerCase() === cat);
+                const nbQualifies = Number(competition.nbQualifies) || 0;
+                const totauxParParticipant = voies.length
+                    ? calculResultatsCategorie(participants, voies, competition.nbZones, competition.results.qualif).totauxParParticipant
+                    : new Map();
+
+                document.title = 'Ordre de passage ' + cat.toUpperCase() + ' — ' + competition.event.name;
+
+                if (nbQualifies <= 0) {
+                    content.innerHTML = '<p>Aucun nombre de qualifiés configuré (onglet Configuration).</p>';
+                    return;
+                }
+
+                const finalistesParGenre = {};
+                ['F', 'M'].forEach((sub) => {
+                    const subParticipants = participants.filter((p) => p.subCategorie === sub);
+                    const classement = classerParPoints(subParticipants, totauxParParticipant);
+                    finalistesParGenre[sub] = classement.filter((entry) => entry.rang <= nbQualifies);
+                });
+
+                const ordre = calculOrdrePassageFinale(finalistesParGenre.M, finalistesParGenre.F);
+
+                content.innerHTML = `
+                    <h1>Ordre de passage — Finale ${escapeHtml(cat.toUpperCase())}</h1>
+                    <table class="data-table">
+                        <thead><tr><th>Passage</th><th>Nom</th><th>Prénom</th><th>Genre</th><th>Doss.</th><th>Club</th><th>#Q</th><th>Points</th><th>Temps</th><th>Commentaire</th></tr></thead>
+                        <tbody>
+                            ${ordre.length === 0
+                                ? '<tr><td colspan="10" class="hint">Aucun finaliste.</td></tr>'
+                                : ordre.map((entry, index) => `
+                                    <tr>
+                                        <td class="col-ordre">${index + 1}</td>
+                                        <td>${escapeHtml(entry.participant.nom)}</td>
+                                        <td>${escapeHtml(entry.participant.prenom)}</td>
+                                        <td>${genreLabel(entry.participant.subCategorie)}</td>
+                                        <td>${entry.participant.dossard || ''}</td>
+                                        <td class="col-club-classement">${escapeHtml(entry.participant.club || '')}</td>
+                                        <td>${entry.rang}</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            })();
+        </script>
+    </body>
+</html>

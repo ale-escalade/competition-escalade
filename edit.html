@@ -29,6 +29,7 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                 <button class="tab-btn active" data-tab="tab-config">Configuration</button>
                 <button class="tab-btn" data-tab="tab-participants">Participants</button>
                 <button class="tab-btn" data-tab="tab-generation">Génération</button>
+                <button class="tab-btn" data-tab="tab-resultats">Résultats</button>
                 <button class="tab-btn" data-tab="tab-liens">Liens</button>
             </nav>
 
@@ -81,6 +82,30 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                                     4 zones + top
                                 </label>
                             </div>
+                            <div class="subsection-title" style="margin-top:20px;">Nombre d'essais max par voie</div>
+                            <div class="zone-radio-group">
+                                <label>
+                                    <input type="radio" name="cfg-nb-essais" id="cfg-nb-essais-2" value="2">
+                                    2
+                                </label>
+                                <label>
+                                    <input type="radio" name="cfg-nb-essais" id="cfg-nb-essais-3" value="3">
+                                    3
+                                </label>
+                                <label>
+                                    <input type="radio" name="cfg-nb-essais" id="cfg-nb-essais-4" value="4">
+                                    4
+                                </label>
+                                <label>
+                                    <input type="radio" name="cfg-nb-essais" id="cfg-nb-essais-5" value="5">
+                                    5
+                                </label>
+                            </div>
+                            <div class="form-row" style="margin-top:20px; max-width:220px;">
+                                <label for="cfg-nb-qualifies">Nombre de qualifiés en finale</label>
+                                <input type="number" id="cfg-nb-qualifies" min="0" step="1">
+                                <p class="hint">Met en surbrillance les N premiers de chaque genre dans le classement (0 = désactivé).</p>
+                            </div>
                         </div>
                         <div class="split-sep"></div>
                         <div class="split-col">
@@ -89,6 +114,11 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                             <div class="categ-colors-list" id="categ-colors-list"></div>
                         </div>
                     </div>
+
+                    <div class="section-title">Voies &amp; valeurs (saisie des résultats)</div>
+                    <p class="hint">Pour chaque catégorie, définis le nombre de voies et la valeur de chacune. Nécessaire pour activer l'onglet "Résultats".</p>
+                    <p class="hint hidden" id="voies-empty-hint">Importez des participants pour voir apparaître les catégories ici.</p>
+                    <div class="voies-categ-list" id="voies-categ-list"></div>
                 </div>
 
                 <div class="section-title" style="margin-top:28px;">Aperçu</div>
@@ -192,6 +222,93 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
                 <p class="hint" style="margin-top:16px;">La génération ouvre un nouvel onglet reprenant la mise en page d'impression d'origine ; utilisez son bouton "Imprimer" pour exporter en PDF.</p>
             </section>
 
+            <section id="tab-resultats" class="tab-panel">
+                <div class="card card-pad">
+                    <div class="section-title">Résultats</div>
+                    <div class="resultats-toolbar">
+                        <div class="form-row" style="margin-bottom:0;">
+                            <label for="resultats-categorie">Catégorie</label>
+                            <select id="resultats-categorie"></select>
+                        </div>
+                        <div class="resultats-view-toggle">
+                            <button type="button" class="btn btn-sm active" data-resultats-manche="qualif">Qualifications</button>
+                            <button type="button" class="btn btn-sm" data-resultats-manche="finale">Finale</button>
+                        </div>
+                        <div class="resultats-view-toggle">
+                            <button type="button" class="btn btn-sm active" data-resultats-view="saisie">Saisie</button>
+                            <button type="button" class="btn btn-sm" data-resultats-view="classement">Classement</button>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger" id="btn-reset-saisie">Réinitialiser la saisie</button>
+                        <span class="sync-indicator" id="resultats-sync-indicator"></span>
+                    </div>
+
+                    <div id="resultats-qualif-content">
+                        <p class="hint hidden" id="resultats-no-voies-hint">Configure d'abord les voies de cette catégorie dans l'onglet Configuration.</p>
+                        <p class="hint" id="resultats-dblclick-hint">Astuce : double-cliquez sur une ligne pour saisir les résultats de ce participant dans une fenêtre dédiée.</p>
+                        <div class="table-wrap" id="resultats-saisie-view">
+                            <table class="data-table" id="resultats-saisie-table">
+                                <thead></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="hidden" id="resultats-classement-view">
+                            <div class="resultats-classement-toolbar">
+                                <button type="button" class="btn btn-sm" id="btn-print-classement">Imprimer le classement</button>
+                            </div>
+                            <div class="classement-block">
+                                <h3>Féminin</h3>
+                                <table class="data-table">
+                                    <thead id="classement-f-thead"></thead>
+                                    <tbody id="classement-f-tbody"></tbody>
+                                </table>
+                            </div>
+                            <div class="classement-block">
+                                <h3>Masculin</h3>
+                                <table class="data-table">
+                                    <thead id="classement-m-thead"></thead>
+                                    <tbody id="classement-m-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hidden" id="resultats-finale-content">
+                        <p class="hint hidden" id="finale-no-finalistes-hint">Aucun finaliste : configure le nombre de qualifiés dans l'onglet Configuration et saisis les résultats de qualification.</p>
+                        <div id="finale-saisie-view">
+                            <div class="resultats-classement-toolbar">
+                                <button type="button" class="btn btn-sm" id="btn-print-ordre-passage">Imprimer l'ordre de passage (juges)</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table" id="finale-saisie-table">
+                                    <thead></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="hidden" id="finale-classement-view">
+                            <div class="resultats-classement-toolbar">
+                                <button type="button" class="btn btn-sm" id="btn-print-classement-finale">Imprimer le classement</button>
+                            </div>
+                            <div class="classement-block">
+                                <h3>Féminin</h3>
+                                <table class="data-table">
+                                    <thead><tr><th>#</th><th>Nom</th><th>Prénom</th><th>Doss.</th><th>Club</th><th>Points</th><th>Position qualif</th><th>Temps</th></tr></thead>
+                                    <tbody id="finale-classement-f-tbody"></tbody>
+                                </table>
+                            </div>
+                            <div class="classement-block">
+                                <h3>Masculin</h3>
+                                <table class="data-table">
+                                    <thead><tr><th>#</th><th>Nom</th><th>Prénom</th><th>Doss.</th><th>Club</th><th>Points</th><th>Position qualif</th><th>Temps</th></tr></thead>
+                                    <tbody id="finale-classement-m-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
             <section id="tab-liens" class="tab-panel">
                 <div class="card card-pad">
                     <div class="section-title">Raccourcis</div>
@@ -293,11 +410,34 @@ Application à double-cliquer / ouvrir directement avec le navigateur (file://),
             </div>
         </div>
 
+        <div class="modal-backdrop hidden" id="modal-resultat-participant">
+            <div class="modal modal-wide">
+                <h2 id="modal-resultat-title">Saisie des résultats</h2>
+                <p class="hint" id="modal-resultat-subtitle"></p>
+                <div class="table-wrap">
+                    <table class="data-table" id="modal-resultat-table">
+                        <thead>
+                            <tr><th>Voie</th><th>Performance</th><th>Essais</th><th>Points</th></tr>
+                        </thead>
+                        <tbody id="modal-resultat-tbody"></tbody>
+                    </table>
+                </div>
+                <p class="hint" style="margin-top:14px;">Total : <strong id="modal-resultat-total">0.00</strong> points</p>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" id="btn-close-resultat-modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+
         <script src="js/utils.js"></script>
         <script src="js/store.js"></script>
+        <script src="js/scoring.js"></script>
+        <script src="js/results-sync.js"></script>
         <script src="js/config-panel.js"></script>
         <script src="js/participants-panel.js"></script>
         <script src="js/links-panel.js"></script>
+        <script src="js/voies-panel.js"></script>
+        <script src="js/results-panel.js"></script>
         <script src="js/edit.js"></script>
     </body>
 </html>

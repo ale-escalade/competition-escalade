@@ -595,11 +595,29 @@ table.data-table tbody tr:hover {
     background: #f8f9fd;
 }
 
+table.data-table tbody tr.row-selected td {
+    box-shadow: inset 0 2px 0 0 var(--color-primary), inset 0 -2px 0 0 var(--color-primary);
+}
+
+table.data-table tbody tr.row-selected td:first-child {
+    box-shadow: inset 0 2px 0 0 var(--color-primary), inset 0 -2px 0 0 var(--color-primary), inset 2px 0 0 0 var(--color-primary);
+}
+
+table.data-table tbody tr.row-selected td:last-child {
+    box-shadow: inset 0 2px 0 0 var(--color-primary), inset 0 -2px 0 0 var(--color-primary), inset -2px 0 0 0 var(--color-primary);
+}
+
 table.data-table td.col-club {
     max-width: 200px;
     white-space: normal;
     word-break: break-word;
     font-size: 0.7rem;
+}
+
+table.data-table td.col-club-classement {
+    max-width: 180px;
+    font-size: 0.5rem;
+    text-wrap: auto;
 }
 
 table.data-table th.col-select,
@@ -904,4 +922,297 @@ table.diff-table td {
     font-size: 1.6rem;
     font-weight: 700;
     margin: 4px 0 20px;
+}
+
+/* Voies de résultat (Configuration) */
+.voies-categ-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.voies-categ-block {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+}
+
+.voies-categ-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.voies-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.voie-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.voie-row .voie-label {
+    width: 70px;
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+}
+
+.voie-row .voie-valeur {
+    width: 90px;
+    padding: 6px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+}
+
+/* Onglet Résultats */
+.resultats-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.resultats-toolbar select {
+    padding: 9px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: #fff;
+}
+
+.resultats-view-toggle {
+    display: flex;
+    gap: 6px;
+}
+
+.resultats-view-toggle .btn.active {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.sync-indicator {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+#resultats-saisie-table select {
+    padding: 4px 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.85rem;
+    background: #fff;
+}
+
+#resultats-saisie-table td.resultat-points,
+#resultats-saisie-table td.resultat-total {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+#resultats-saisie-table td.resultat-total {
+    font-weight: 700;
+}
+
+/* Couleurs par voie (façon classeur Google Sheets historique) : chaque voie alterne entre deux
+ * teintes pour que les colonnes Perf./Essais/Points restent faciles à suivre sur une grande table,
+ * et la colonne Points ressort un peu plus pour repérer le résultat calculé. */
+#resultats-saisie-table th.voie-group-0 {
+    background: #cdeeee;
+}
+
+#resultats-saisie-table td.voie-group-0 {
+    background: #eaf8f8;
+}
+
+#resultats-saisie-table th.voie-group-1 {
+    background: #f5ecc5;
+}
+
+#resultats-saisie-table td.voie-group-1 {
+    background: #fbf6e3;
+}
+
+#resultats-saisie-table th.col-points {
+    color: var(--color-text);
+}
+
+#resultats-saisie-table td.col-points {
+    font-weight: 700;
+}
+
+/* Infos participant (dossard/nom/prénom/genre/total) colorées selon le genre, façon classeur
+ * Google Sheets, pour repérer en un coup d'œil à quelle sous-catégorie appartient chaque ligne.
+ * Tons très clairs, alternés une ligne sur deux (comme la plupart des tableurs) pour que les
+ * lignes individuelles restent faciles à suivre sans que la couleur ne devienne trop présente. */
+#resultats-saisie-table tbody tr.genre-f:nth-child(odd) td.col-dossard,
+#resultats-saisie-table tbody tr.genre-f:nth-child(odd) td.col-nom,
+#resultats-saisie-table tbody tr.genre-f:nth-child(odd) td.col-prenom,
+#resultats-saisie-table tbody tr.genre-f:nth-child(odd) td.col-genre,
+#resultats-saisie-table tbody tr.genre-f:nth-child(odd) td.col-total {
+    background: #fdf2f7;
+}
+
+#resultats-saisie-table tbody tr.genre-f:nth-child(even) td.col-dossard,
+#resultats-saisie-table tbody tr.genre-f:nth-child(even) td.col-nom,
+#resultats-saisie-table tbody tr.genre-f:nth-child(even) td.col-prenom,
+#resultats-saisie-table tbody tr.genre-f:nth-child(even) td.col-genre,
+#resultats-saisie-table tbody tr.genre-f:nth-child(even) td.col-total {
+    background: #fbe9f1;
+}
+
+#resultats-saisie-table tbody tr.genre-m:nth-child(odd) td.col-dossard,
+#resultats-saisie-table tbody tr.genre-m:nth-child(odd) td.col-nom,
+#resultats-saisie-table tbody tr.genre-m:nth-child(odd) td.col-prenom,
+#resultats-saisie-table tbody tr.genre-m:nth-child(odd) td.col-genre,
+#resultats-saisie-table tbody tr.genre-m:nth-child(odd) td.col-total {
+    background: #f1f5fd;
+}
+
+#resultats-saisie-table tbody tr.genre-m:nth-child(even) td.col-dossard,
+#resultats-saisie-table tbody tr.genre-m:nth-child(even) td.col-nom,
+#resultats-saisie-table tbody tr.genre-m:nth-child(even) td.col-prenom,
+#resultats-saisie-table tbody tr.genre-m:nth-child(even) td.col-genre,
+#resultats-saisie-table tbody tr.genre-m:nth-child(even) td.col-total {
+    background: #e9eefb;
+}
+
+/* Dossard/Nom/Prénom fixes au scroll horizontal, pour toujours savoir qui on est en train de
+ * saisir même quand on scrolle sur les voies suivantes. Largeurs fixes nécessaires pour calculer
+ * les décalages "left" cumulés des colonnes figées. */
+#resultats-saisie-table th.col-dossard,
+#resultats-saisie-table td.col-dossard {
+    position: sticky;
+    left: 0;
+    width: 70px;
+    min-width: 70px;
+    max-width: 70px;
+    z-index: 1;
+}
+
+#resultats-saisie-table th.col-nom,
+#resultats-saisie-table td.col-nom {
+    position: sticky;
+    left: 70px;
+    width: 130px;
+    min-width: 130px;
+    max-width: 130px;
+    z-index: 1;
+}
+
+#resultats-saisie-table th.col-prenom,
+#resultats-saisie-table td.col-prenom {
+    position: sticky;
+    left: 200px;
+    width: 130px;
+    min-width: 130px;
+    max-width: 130px;
+    z-index: 1;
+    box-shadow: 2px 0 0 var(--color-border);
+}
+
+#resultats-saisie-table th.col-dossard,
+#resultats-saisie-table th.col-nom,
+#resultats-saisie-table th.col-prenom {
+    z-index: 2;
+    background: var(--color-surface);
+}
+
+/* Double-clic sur une ligne : ouvre la modale de saisie par participant (en plus de l'édition
+ * directe dans le tableau, qui reste disponible). */
+#resultats-saisie-table tbody tr[data-participant] {
+    cursor: pointer;
+}
+
+/* .col-prenom a déjà son propre box-shadow (séparateur des colonnes figées, ci-dessus) : une
+ * propriété box-shadow ne se cumule pas entre deux règles, il faut donc combiner les deux ici pour
+ * que la bordure de sélection ne disparaisse pas sur cette colonne précise. */
+#resultats-saisie-table tbody tr.row-selected td.col-prenom {
+    box-shadow: inset 0 2px 0 0 var(--color-primary), inset 0 -2px 0 0 var(--color-primary), 2px 0 0 var(--color-border);
+}
+
+#modal-resultat-table select {
+    padding: 4px 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: #fff;
+}
+
+#modal-resultat-table td.resultat-points {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Onglet Résultats en pleine largeur (basculé en JS sur .app-main) : plus pratique pour la saisie,
+ * qui a besoin d'un maximum de colonnes visibles sans scroll. */
+.app-main.app-main-wide {
+    max-width: none;
+}
+
+/* Classement : les deux tableaux (féminin/masculin) sont empilés plutôt que côte à côte, pour que
+ * les noms de club longs ne se chevauchent plus faute de place. */
+.classement-block {
+    margin-bottom: 28px;
+}
+
+.classement-block:last-child {
+    margin-bottom: 0;
+}
+
+.resultats-classement-toolbar {
+    margin-bottom: 16px;
+}
+
+/* Qualifiés en finale (nombre configuré dans l'onglet Configuration) mis en surbrillance dans le
+ * classement. */
+.data-table tbody tr.row-qualifie td {
+    background: #e3f7e9;
+    font-weight: 700;
+}
+
+/* Podium (3 premiers) du classement finale, couleur distincte de la surbrillance des qualifiés. */
+.data-table tbody tr.row-podium td {
+    background: #fff4d6;
+    font-weight: 700;
+}
+
+/* Saisie de finale : points + temps saisis directement (pas de voies/zones comme en qualif). */
+#finale-saisie-table input.finale-points,
+#finale-saisie-table input.finale-temps {
+    padding: 6px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: #fff;
+    width: 90px;
+}
+
+/* Même alternance de couleurs très claires par genre que la saisie qualif ; pas de colonnes voies
+ * à préserver ici, donc la couleur s'applique à toute la ligne. */
+#finale-saisie-table tbody tr.genre-f:nth-child(odd) td {
+    background: #fdf2f7;
+}
+
+#finale-saisie-table tbody tr.genre-f:nth-child(even) td {
+    background: #fbe9f1;
+}
+
+#finale-saisie-table tbody tr.genre-m:nth-child(odd) td {
+    background: #f1f5fd;
+}
+
+#finale-saisie-table tbody tr.genre-m:nth-child(even) td {
+    background: #e9eefb;
 }

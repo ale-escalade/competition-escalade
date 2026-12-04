@@ -2,11 +2,14 @@ class ConfigPanel {
     constructor(competition, persist) {
         this.competition = competition;
         this.persist = persist;
+        this.onChange = null;
 
         this.#initEvent();
         this.#initClubLogo();
         this.#initSponsorLogos();
         this.#initNbZones();
+        this.#initNbEssais();
+        this.#initNbQualifies();
         this.renderCategColors();
     }
 
@@ -112,7 +115,45 @@ class ConfigPanel {
             r.addEventListener('change', () => {
                 competition.nbZones = Number(document.querySelector('input[name="cfg-nb-zone"]:checked').value);
                 persist();
+                if (this.onChange) {
+                    this.onChange();
+                }
             });
+        });
+    }
+
+    #initNbEssais() {
+        const competition = this.competition;
+        const persist = this.persist;
+        const radio = document.getElementById('cfg-nb-essais-' + competition.nbEssaisMax);
+        if (radio) {
+            radio.checked = true;
+        }
+
+        document.querySelectorAll('input[name="cfg-nb-essais"]').forEach((r) => {
+            r.addEventListener('change', () => {
+                competition.nbEssaisMax = Number(document.querySelector('input[name="cfg-nb-essais"]:checked').value);
+                persist();
+                if (this.onChange) {
+                    this.onChange();
+                }
+            });
+        });
+    }
+
+    #initNbQualifies() {
+        const competition = this.competition;
+        const persist = this.persist;
+        const input = document.getElementById('cfg-nb-qualifies');
+        input.value = competition.nbQualifies || 0;
+
+        input.addEventListener('change', () => {
+            competition.nbQualifies = Math.max(0, Number(input.value) || 0);
+            input.value = competition.nbQualifies;
+            persist();
+            if (this.onChange) {
+                this.onChange();
+            }
         });
     }
 
