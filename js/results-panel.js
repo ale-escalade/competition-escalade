@@ -464,6 +464,14 @@ class ResultsPanel {
             }).join('');
     }
 
+    /* Partagé par le clic et la navigation clavier (Tab) : la ligne mise en surbrillance doit
+     * suivre le focus, pas seulement la souris. */
+    #selectRow(table, tr, selectedProp) {
+        this[selectedProp] = tr.dataset.participant;
+        table.querySelectorAll('tbody tr.row-selected').forEach((row) => row.classList.remove('row-selected'));
+        tr.classList.add('row-selected');
+    }
+
     #initSaisieEvents() {
         const table = document.getElementById('resultats-saisie-table');
         table.addEventListener('change', (e) => {
@@ -480,12 +488,15 @@ class ResultsPanel {
         });
         table.addEventListener('click', (e) => {
             const tr = e.target.closest('tr[data-participant]');
-            if (!tr) {
-                return;
+            if (tr) {
+                this.#selectRow(table, tr, '_selectedSaisieParticipant');
             }
-            this._selectedSaisieParticipant = tr.dataset.participant;
-            table.querySelectorAll('tbody tr.row-selected').forEach((row) => row.classList.remove('row-selected'));
-            tr.classList.add('row-selected');
+        });
+        table.addEventListener('focusin', (e) => {
+            const tr = e.target.closest('tr[data-participant]');
+            if (tr) {
+                this.#selectRow(table, tr, '_selectedSaisieParticipant');
+            }
         });
     }
 
@@ -791,12 +802,15 @@ class ResultsPanel {
         const table = document.getElementById('finale-saisie-table');
         table.addEventListener('click', (e) => {
             const tr = e.target.closest('tr[data-participant]');
-            if (!tr) {
-                return;
+            if (tr) {
+                this.#selectRow(table, tr, '_selectedFinaleSaisieParticipant');
             }
-            this._selectedFinaleSaisieParticipant = tr.dataset.participant;
-            table.querySelectorAll('tbody tr.row-selected').forEach((row) => row.classList.remove('row-selected'));
-            tr.classList.add('row-selected');
+        });
+        table.addEventListener('focusin', (e) => {
+            const tr = e.target.closest('tr[data-participant]');
+            if (tr) {
+                this.#selectRow(table, tr, '_selectedFinaleSaisieParticipant');
+            }
         });
         table.addEventListener('change', (e) => {
             const input = e.target.closest('input[data-participant]');
