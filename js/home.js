@@ -180,10 +180,11 @@
         const shareLinkInput = document.getElementById('share-app-link');
         const shareFeedback = document.getElementById('share-app-feedback');
 
-        /* Pousse chaque compétition locale (configuration complète + résultats de qualif) sur
-         * Firebase, pour la partager avec les autres appareils : sa seule existence locale, pas
-         * seulement sa saisie en cours. Aussi appelé une fois à l'activation de la synchro, pour ne
-         * pas qu'un abonnement aux résultats écrase une compétition avec un document encore vide. */
+        /* Pousse chaque compétition locale (configuration complète + résultats de qualif et de
+         * finale) sur Firebase, pour la partager avec les autres appareils : sa seule existence
+         * locale, pas seulement sa saisie en cours. Aussi appelé une fois à l'activation de la
+         * synchro, pour ne pas qu'un abonnement aux résultats écrase une compétition avec un
+         * document encore vide. */
         function pushAllCompetitions() {
             return Promise.all(CompetitionStore.listCompetitions().map((comp) => {
                 const data = CompetitionStore.load(comp.id);
@@ -192,24 +193,27 @@
                 }
                 return Promise.all([
                     ResultsSync.pushCompetitionConfig(comp.id, data),
-                    ResultsSync.pushAll(comp.id, data.results.qualif),
+                    ResultsSync.pushAll(comp.id, 'qualif', data.results.qualif),
+                    ResultsSync.pushAll(comp.id, 'finale', data.results.finale),
                 ]);
             }));
         }
 
-        /* Rapatrie depuis Firebase la configuration complète et les résultats de qualif de toutes
-         * les compétitions connues du projet Firebase, y compris celles qui n'existent pas encore
-         * en local (créées sur un autre appareil) : elles sont alors ajoutées à l'index local. Les
-         * résultats de finale, non synchronisés, sont préservés quand la compétition existe déjà. */
+        /* Rapatrie depuis Firebase la configuration complète et les résultats de qualif et de
+         * finale de toutes les compétitions connues du projet Firebase, y compris celles qui
+         * n'existent pas encore en local (créées sur un autre appareil) : elles sont alors ajoutées
+         * à l'index local. */
         function pullAllCompetitions() {
             return ResultsSync.listRemoteCompetitions().then((remoteCompetitions) => Promise.all(
-                remoteCompetitions.map(({ id, config }) => ResultsSync.pullOnce(id).then((remoteQualif) => {
-                    const existing = CompetitionStore.load(id);
+                remoteCompetitions.map(({ id, config }) => Promise.all([
+                    ResultsSync.pullOnce(id, 'qualif'),
+                    ResultsSync.pullOnce(id, 'finale'),
+                ]).then(([remoteQualif, remoteFinale]) => {
                     const data = normalizeCompetitionData({
                         ...config,
                         results: {
                             qualif: remoteQualif || {},
-                            finale: (existing && existing.results.finale) || {},
+                            finale: remoteFinale || {},
                         },
                     });
                     CompetitionStore.save(id, data);
@@ -350,7 +354,7 @@
         });
 
         document.getElementById('btn-pull-sync').addEventListener('click', () => {
-            if (!window.confirm('Remplacer la configuration et les résultats de qualification locaux de toutes les compétitions par ceux de Firebase (et ajouter celles créées sur un autre appareil) ? Les saisies locales non envoyées seront perdues.')) {
+            if (!window.confirm('Remplacer la configuration et les résultats (qualification et finale) locaux de toutes les compétitions par ceux de Firebase (et ajouter celles créées sur un autre appareil) ? Les saisies locales non envoyées seront perdues.')) {
                 return;
             }
             bulkFeedback.textContent = '🔄 Récupération en cours…';

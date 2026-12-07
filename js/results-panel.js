@@ -12,14 +12,19 @@ class ResultsPanel {
         this.currentManche = 'qualif';
         this.currentView = 'saisie';
         this.unsub = null;
+        this.unsubFinale = null;
         /* Résultats (participant+voie) en cours d'envoi vers Firebase : tant qu'une entrée est ici,
          * un snapshot distant reçu entre-temps ne doit pas écraser la saisie locale avec une valeur
          * encore ancienne (la confirmation du push n'a pas forcément fini de faire l'aller-retour),
          * voir #subscribeSync() et #applyResultatChange(). */
         this._pendingEdits = new Map();
+        /* Équivalent pour les résultats de finale (points+temps), pas imbriqués par voie : un seul
+         * participantId par entrée. Voir #subscribeSync() et #initFinaleSaisieEvents(). */
+        this._pendingFinaleEdits = new Set();
         /* Participants dont la suppression (bouton "Réinitialiser la saisie") est en cours d'envoi
          * vers Firebase : même logique que _pendingEdits, pour qu'un snapshot distant pas encore à
-         * jour ne fasse pas réapparaître des résultats qu'on vient d'effacer localement. */
+         * jour ne fasse pas réapparaître des résultats qu'on vient d'effacer localement. Commun aux
+         * deux manches puisque la réinitialisation efface qualif ET finale pour ces participants. */
         this._pendingDeletes = new Set();
         /* Participant de la ligne mise en évidence par un clic dans le tableau de saisie (qualif ou
          * finale) : mémorisé pour rester visible après un re-rendu du tableau (déclenché par la
@@ -107,7 +112,10 @@ class ResultsPanel {
 
             if (ResultsSync.isConfigured()) {
                 participantIds.forEach((id) => this._pendingDeletes.add(id));
-                ResultsSync.deleteResults(this.competitionId, participantIds)
+                Promise.all([
+                    ResultsSync.deleteResults(this.competitionId, 'qualif', participantIds),
+                    ResultsSync.deleteResults(this.competitionId, 'finale', participantIds),
+                ])
                     .catch((err) => {
                         console.error('Échec de la suppression des résultats sur Firebase :', err);
                         document.getElementById('resultats-sync-indicator').textContent =
@@ -430,7 +438,12 @@ class ResultsPanel {
         wrap.classList.toggle('hidden', !isActive);
 
         const nbEssaisMax = competition.nbEssaisMax;
-        const participants = this.#getParticipantsForCategory(cat);
+        /* Triée par dossard (plus simple à suivre pendant la saisie) plutôt que par nom/prénom comme
+         * #getParticipantsForCategory() : l'ordre n'a pas d'incidence sur les totaux calculés par
+         * calculResultatsCategorie(), qui ne dépendent que de l'ensemble des participants. */
+        const participants = this.#getParticipantsForCategory(cat)
+            .slice()
+            .sort((a, b) => (Number(a.dossard) || 0) - (Number(b.dossard) || 0));
         const resultatsQualif = competition.results.qualif;
         const { totauxParParticipant } = calculResultatsCategorie(participants, voies, resultatsQualif);
 
@@ -765,7 +778,8 @@ class ResultsPanel {
 
     /* Saisie de finale : un point et un temps saisis directement (pas de voies/zones comme en
      * qualif), uniquement pour les finalistes (qualifiés de qualif, rang <= nombre de qualifiés
-     * configuré). Classées par genre puis par rang qualif pour rester lisible. */
+     * configuré). Dans l'ordre de passage (calculOrdrePassageFinale(), voir aussi "Imprimer l'ordre
+     * de passage"), pour suivre l'ordre réel des athlètes à la table de marque pendant la finale. */
     #renderFinaleSaisie() {
         const cat = this.currentCategorie;
         const isActive = this.#isFinaleSaisieViewActive();
@@ -782,7 +796,7 @@ class ResultsPanel {
         }
 
         const finalistesParGenre = this.#getFinalistesParGenre(cat);
-        const finalistes = [...finalistesParGenre.F, ...finalistesParGenre.M];
+        const finalistes = calculOrdrePassageFinale(finalistesParGenre.M, finalistesParGenre.F);
 
         if (finalistes.length === 0) {
             wrap.classList.add('hidden');
@@ -850,6 +864,19 @@ class ResultsPanel {
 
             this.persist();
             this.#renderFinaleClassement();
+
+            if (ResultsSync.isConfigured()) {
+                this._pendingFinaleEdits.add(participantId);
+                ResultsSync.pushFinaleResult(this.competitionId, participantId, competition.results.finale[participantId])
+                    .catch((err) => {
+                        console.error('Échec de l\'envoi du résultat de finale vers Firebase :', err);
+                        document.getElementById('resultats-sync-indicator').textContent =
+                            '⚠️ Erreur de synchronisation' + (err && err.message ? ' : ' + err.message : '');
+                    })
+                    .finally(() => {
+                        this._pendingFinaleEdits.delete(participantId);
+                    });
+            }
         });
     }
 
@@ -906,17 +933,66 @@ class ResultsPanel {
         return merged;
     }
 
+    /* Équivalent de _mergeRemoteQualif() pour la finale : pas d'imbrication par voie, une seule
+     * entrée {points, temps} par participant. */
+    _mergeRemoteFinale(remote) {
+        const merged = remote || {};
+        this._pendingDeletes.forEach((participantId) => {
+            delete merged[participantId];
+        });
+        this._pendingFinaleEdits.forEach((participantId) => {
+            if (this._pendingDeletes.has(participantId)) {
+                return;
+            }
+            const localEntry = this.competition.results.finale[participantId];
+            if (localEntry) {
+                merged[participantId] = localEntry;
+            }
+        });
+        return merged;
+    }
+
+    /* Équivalent de #captureFocusedSelect()/#restoreFocusedSelect() pour les champs <input> de
+     * saisie de la finale (points/temps), afin qu'un snapshot distant reçu pendant la frappe ne
+     * fasse pas perdre le focus clavier. */
+    #captureFocusedFinaleInput() {
+        const active = document.activeElement;
+        if (!active || active.tagName !== 'INPUT' || !active.dataset.participant) {
+            return null;
+        }
+        return {
+            selectorClass: active.classList.contains('finale-points') ? 'finale-points' : 'finale-temps',
+            participantId: active.dataset.participant,
+        };
+    }
+
+    #restoreFocusedFinaleInput(info) {
+        if (!info) {
+            return;
+        }
+        const input = document.querySelector(
+            `#finale-saisie-table input.${info.selectorClass}[data-participant="${info.participantId}"]`
+        );
+        if (input) {
+            input.focus();
+        }
+    }
+
     #subscribeSync() {
         if (this.unsub) {
             this.unsub();
             this.unsub = null;
+        }
+        if (this.unsubFinale) {
+            this.unsubFinale();
+            this.unsubFinale = null;
         }
         if (!ResultsSync.isConfigured()) {
             return;
         }
         const indicator = document.getElementById('resultats-sync-indicator');
         indicator.textContent = '🔄 Connexion…';
-        ResultsSync.subscribe(this.competitionId, (remote) => {
+        ResultsSync.subscribe(this.competitionId, 'qualif', (remote) => {
             const focusInfo = this.#captureFocusedSelect();
             this.competition.results.qualif = this._mergeRemoteQualif(remote);
             this.persist();
@@ -929,6 +1005,20 @@ class ResultsPanel {
             indicator.textContent = '⚠️ Erreur de connexion';
         }).then((unsub) => {
             this.unsub = unsub;
+        });
+
+        ResultsSync.subscribe(this.competitionId, 'finale', (remote) => {
+            const focusInfo = this.#captureFocusedFinaleInput();
+            this.competition.results.finale = this._mergeRemoteFinale(remote);
+            this.persist();
+            this.#renderFinaleSaisie();
+            this.#renderFinaleClassement();
+            this.#restoreFocusedFinaleInput(focusInfo);
+            indicator.textContent = '✅ Synchronisé';
+        }, () => {
+            indicator.textContent = '⚠️ Erreur de connexion';
+        }).then((unsub) => {
+            this.unsubFinale = unsub;
         });
     }
 

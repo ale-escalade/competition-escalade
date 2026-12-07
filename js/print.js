@@ -38,7 +38,9 @@
         document.querySelector('.zone-action-btns').insertBefore(notice, document.getElementById('print-button'));
     }
 
-    const listByCategories = groupByCategories(participantsForGeneration);
+    /* Les fiches de suivi juge sont triées par dossard (plus simple à retrouver pour les juges, qui
+     * n'ont que le dossard sous les yeux), les autres documents restent triés nom + prénom. */
+    const listByCategories = groupByCategories(participantsForGeneration, doc === 'juge' ? 'dossard' : 'nom');
 
     /*
      * Templates
@@ -111,6 +113,7 @@
                     clone.querySelector('.club').textContent = p.club;
                     clone.querySelector('.categ').textContent = catFull;
                     clone.querySelector('.dossard').textContent = p.dossard;
+                    renderNavetteVoies(clone.querySelector('.navette-voies-wrap'), competition, catLower);
                     document.body.appendChild(clone);
                 });
             });
@@ -266,8 +269,54 @@
         });
     }
 
+    /* Libellé "1er essai"/"2ème essai"/... d'une colonne d'essai de la fiche juge (avec exposant,
+     * repris à l'identique de l'ancien markup statique). */
+    function jugeEssaiLabelHTML(index) {
+        const n = index + 1;
+        return n + '<sup>' + (n === 1 ? 'er' : 'eme') + '</sup> essai';
+    }
+
+    function appendJugeEssaiHeaderCells(row, nbEssaisMax) {
+        for (let e = 0; e < nbEssaisMax; e++) {
+            const td = document.createElement('td');
+            td.className = 'bordered juge-essai cell-head';
+            td.innerHTML = jugeEssaiLabelHTML(e);
+            row.appendChild(td);
+        }
+    }
+
+    function appendJugeEssaiResultCells(row, nbEssaisMax, nbZones) {
+        for (let e = 0; e < nbEssaisMax; e++) {
+            const td = document.createElement('td');
+            td.className = 'bordered resultat essai';
+            td.appendChild(buildVoieResultatContent(nbZones || 3));
+            row.appendChild(td);
+        }
+    }
+
+    /* Nombre total de lignes (participants + lignes vides) visé par catégorie, tous genres
+     * confondus : garantit des fiches juge à la même hauteur quel que soit le nombre de
+     * participants réellement inscrits dans la catégorie. */
+    const JUGE_TOTAL_LIGNES = 52;
+
+    /* Nombre de lignes vides à ajouter à la fin de chaque groupe genre (F/M) d'une catégorie pour
+     * que leur total (participants + vides) atteigne JUGE_TOTAL_LIGNES, réparties moitié-moitié
+     * entre les groupes présents (le reste impair va au(x) premier(s) groupe(s), F avant M). */
+    function repartirLignesVides(subCatEntries) {
+        const totalReel = subCatEntries.reduce((sum, [, parts]) => sum + parts.length, 0);
+        const totalAAjouter = Math.max(0, JUGE_TOTAL_LIGNES - totalReel);
+        const nbGroupes = subCatEntries.length || 1;
+        const base = Math.floor(totalAAjouter / nbGroupes);
+        const reste = totalAAjouter % nbGroupes;
+        return subCatEntries.map((_, index) => base + (index < reste ? 1 : 0));
+    }
+
+    /* Une page par voie réellement configurée pour la catégorie (plus de pages "Voie 4"/"Voie 5"
+     * fictives si seules 3 voies sont configurées), avec le nombre d'essais (colonnes) et le nombre
+     * de zones + top (grille de chaque cellule résultat) de la compétition / de la voie. */
     function generateJuge() {
         setPageSizeA3();
+        const nbEssaisMax = competition.nbEssaisMax || 4;
         const subCateglineClone = document.getElementById('juge-sub-categ-template').cloneNode(true);
         subCateglineClone.removeAttribute('id');
         subCateglineClone.classList.remove('hidden');
@@ -277,16 +326,23 @@
         lineClone.classList.remove('hidden');
 
         Object.entries(listByCategories).forEach(([cat, subCats]) => {
-            for (let voie = 1; voie <= 5; voie++) {
+            const voies = competition.voiesByCategory[cat.toLowerCase()] || [];
+            const subCatEntries = Object.entries(subCats);
+            const nbLignesVides = repartirLignesVides(subCatEntries);
+
+            voies.forEach((voie, voieIndex) => {
                 const clone = cloneTemplate(templateJuge);
                 clone.querySelector('.page-juge').classList.add(cat.toLowerCase());
                 clone.querySelector('.juge-title').innerText = cat.toUpperCase();
-                clone.querySelector('.juge-voie').innerText = 'Voie ' + voie;
+                const voieHead = clone.querySelector('.juge-voie');
+                voieHead.innerText = 'Voie ' + (voieIndex + 1);
+                voieHead.setAttribute('colspan', nbEssaisMax);
 
                 const tbody = clone.querySelector('tbody');
-                Object.entries(subCats).forEach(([subCat, parts]) => {
+                subCatEntries.forEach(([subCat, parts], index) => {
                     const trSubCat = subCateglineClone.cloneNode(true);
                     trSubCat.querySelector('.juge-sub-categ').innerText = cat + subCat;
+                    appendJugeEssaiHeaderCells(trSubCat, nbEssaisMax);
                     tbody.appendChild(trSubCat);
 
                     parts.forEach((p) => {
@@ -294,12 +350,19 @@
                         tr.querySelector('.nom').innerText = p.nom;
                         tr.querySelector('.prenom').innerText = p.prenom;
                         tr.querySelector('.dossard').innerText = p.dossard;
+                        appendJugeEssaiResultCells(tr, nbEssaisMax, voie.nbZones);
                         tbody.appendChild(tr);
                     });
+
+                    for (let i = 0; i < nbLignesVides[index]; i++) {
+                        const trEmpty = lineClone.cloneNode(true);
+                        appendJugeEssaiResultCells(trEmpty, nbEssaisMax, voie.nbZones);
+                        tbody.appendChild(trEmpty);
+                    }
                 });
 
                 document.body.appendChild(clone);
-            }
+            });
         });
     }
 

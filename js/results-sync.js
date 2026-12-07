@@ -4,9 +4,10 @@
  * configuration Firebase n'est enregistrée, tout fonctionne en local uniquement (localStorage),
  * exactement comme le reste de l'App.
  *
- * Deux types de données distincts, chacun dans sa propre partie du document Firestore de la
- * compétition (voir _resultatsRef / _competitionRef) :
- * - les résultats de qualif (performance/essais), synchronisés en direct pendant la saisie ;
+ * Trois types de données distincts, chacun dans sa propre partie du document Firestore de la
+ * compétition (voir _mancheRef / _competitionRef) :
+ * - les résultats de qualif (performance/essais) et de finale (points/temps), chacun dans son
+ *   propre document ("manche" 'qualif' ou 'finale'), synchronisés en direct pendant la saisie ;
  * - la configuration complète de la compétition (événement, participants, voies...), synchronisée
  *   ponctuellement via les boutons "Forcer la synchro" / "Récupérer" de l'accueil (js/home.js).
  *
@@ -89,24 +90,27 @@ const ResultsSync = {
         return this._db;
     },
 
-    _resultatsRef(db, competitionId) {
-        return db.collection('competitions').doc(competitionId).collection('resultats').doc('qualif');
+    /* manche : 'qualif' ou 'finale', chacune dans son propre document de la sous-collection
+     * "resultats" de la compétition. */
+    _mancheRef(db, competitionId, manche) {
+        return db.collection('competitions').doc(competitionId).collection('resultats').doc(manche);
     },
 
     _competitionRef(db, competitionId) {
         return db.collection('competitions').doc(competitionId);
     },
 
-    /* Écoute les changements distants. onUpdate(data) est appelé à chaque mise à jour (données déjà
-     * au format competition.results.qualif). Retourne une fonction de désinscription (no-op si la
-     * synchro n'est pas configurée). onError(err) est appelé en cas d'échec de connexion. */
-    async subscribe(competitionId, onUpdate, onError) {
+    /* Écoute les changements distants d'une manche ('qualif' ou 'finale'). onUpdate(data) est
+     * appelé à chaque mise à jour (données déjà au format competition.results.qualif ou .finale).
+     * Retourne une fonction de désinscription (no-op si la synchro n'est pas configurée).
+     * onError(err) est appelé en cas d'échec de connexion. */
+    async subscribe(competitionId, manche, onUpdate, onError) {
         try {
             const db = await this._getDb();
             if (!db) {
                 return () => {};
             }
-            return this._resultatsRef(db, competitionId).onSnapshot(
+            return this._mancheRef(db, competitionId, manche).onSnapshot(
                 (snap) => onUpdate(snap.exists ? (snap.data() || {}) : {}),
                 (err) => { if (onError) onError(err); }
             );
@@ -116,36 +120,48 @@ const ResultsSync = {
         }
     },
 
-    /* Pousse le résultat (performance + essais) d'un participant sur une voie, sans écraser les
-     * autres participants/voies déjà enregistrés par d'autres appareils : set(..., {merge:true})
-     * fait une fusion récursive des objets imbriqués, donc passer un objet réellement imbriqué
-     * {participantId: {voieId: data}} ne touche que ce champ précis. Une clé à points plate
-     * ("participantId.voieId") NE marche PAS ici (contrairement à update()) : set() la traiterait
-     * comme un unique nom de champ littéral contenant un point, pas comme un chemin imbriqué. */
+    /* Pousse le résultat (performance + essais) d'un participant sur une voie de qualif, sans
+     * écraser les autres participants/voies déjà enregistrés par d'autres appareils : set(...,
+     * {merge:true}) fait une fusion récursive des objets imbriqués, donc passer un objet réellement
+     * imbriqué {participantId: {voieId: data}} ne touche que ce champ précis. Une clé à points
+     * plate ("participantId.voieId") NE marche PAS ici (contrairement à update()) : set() la
+     * traiterait comme un unique nom de champ littéral contenant un point, pas comme un chemin
+     * imbriqué. */
     async pushResult(competitionId, participantId, voieId, data) {
         const db = await this._getDb();
         if (!db) {
             return;
         }
-        await this._resultatsRef(db, competitionId).set({ [participantId]: { [voieId]: data } }, { merge: true });
+        await this._mancheRef(db, competitionId, 'qualif').set({ [participantId]: { [voieId]: data } }, { merge: true });
     },
 
-    /* Pousse l'intégralité des résultats locaux (utilisé une fois, à l'activation de la synchro,
-     * pour partager ce qui a déjà été saisi en local avant de connecter cet appareil, ou à la
-     * demande via le bouton "Forcer la synchro vers Firebase"). */
-    async pushAll(competitionId, resultatsQualif) {
+    /* Pousse le résultat (points + temps) d'un participant en finale. Contrairement à la qualif,
+     * les résultats de finale ne sont pas imbriqués par voie : un seul objet {points, temps} par
+     * participant, remplacé en bloc (merge:true ne touche donc que ce participant). */
+    async pushFinaleResult(competitionId, participantId, data) {
         const db = await this._getDb();
         if (!db) {
             return;
         }
-        await this._resultatsRef(db, competitionId).set(resultatsQualif || {}, { merge: true });
+        await this._mancheRef(db, competitionId, 'finale').set({ [participantId]: data }, { merge: true });
     },
 
-    /* Supprime les résultats de qualif distants des participants donnés (bouton "Réinitialiser la
-     * saisie"). FieldValue.delete() est nécessaire ici : un simple merge avec un objet vide ou
-     * absent ne supprime rien côté serveur, il faut explicitement marquer chaque champ participant
-     * à supprimer. */
-    async deleteResults(competitionId, participantIds) {
+    /* Pousse l'intégralité des résultats locaux d'une manche (utilisé une fois, à l'activation de
+     * la synchro, pour partager ce qui a déjà été saisi en local avant de connecter cet appareil,
+     * ou à la demande via le bouton "Forcer la synchro vers Firebase"). */
+    async pushAll(competitionId, manche, resultats) {
+        const db = await this._getDb();
+        if (!db) {
+            return;
+        }
+        await this._mancheRef(db, competitionId, manche).set(resultats || {}, { merge: true });
+    },
+
+    /* Supprime les résultats distants (qualif ou finale) des participants donnés (bouton
+     * "Réinitialiser la saisie"). FieldValue.delete() est nécessaire ici : un simple merge avec un
+     * objet vide ou absent ne supprime rien côté serveur, il faut explicitement marquer chaque
+     * champ participant à supprimer. */
+    async deleteResults(competitionId, manche, participantIds) {
         const db = await this._getDb();
         if (!db || !participantIds.length) {
             return;
@@ -154,17 +170,18 @@ const ResultsSync = {
         participantIds.forEach((participantId) => {
             updates[participantId] = firebase.firestore.FieldValue.delete();
         });
-        await this._resultatsRef(db, competitionId).set(updates, { merge: true });
+        await this._mancheRef(db, competitionId, manche).set(updates, { merge: true });
     },
 
-    /* Lecture ponctuelle (pas d'abonnement) des résultats distants, utilisée par le bouton
-     * "Récupérer depuis Firebase" pour rapatrier manuellement ce que d'autres appareils ont saisi. */
-    async pullOnce(competitionId) {
+    /* Lecture ponctuelle (pas d'abonnement) des résultats distants d'une manche, utilisée par le
+     * bouton "Récupérer depuis Firebase" pour rapatrier manuellement ce que d'autres appareils ont
+     * saisi. */
+    async pullOnce(competitionId, manche) {
         const db = await this._getDb();
         if (!db) {
             return {};
         }
-        const snap = await this._resultatsRef(db, competitionId).get();
+        const snap = await this._mancheRef(db, competitionId, manche).get();
         return snap.exists ? (snap.data() || {}) : {};
     },
 

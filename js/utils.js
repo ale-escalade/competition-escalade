@@ -404,8 +404,10 @@ function removeParticipant(competition, id) {
     competition.participants = (competition.participants || []).filter((p) => p.id !== id);
 }
 
-/* Regroupe la liste plate de participants par catégorie puis sous-catégorie, triés nom puis prénom. */
-function groupByCategories(list) {
+/* Regroupe la liste plate de participants par catégorie puis sous-catégorie, triés nom puis
+ * prénom (sortBy par défaut, ou non précisé), ou par numéro de dossard (sortBy 'dossard') — plus
+ * simple à retrouver pour les juges, qui n'ont que le dossard sous les yeux pendant la saisie. */
+function groupByCategories(list, sortBy) {
     const grouped = {};
 
     list.forEach((p) => {
@@ -425,6 +427,9 @@ function groupByCategories(list) {
         result[cat] = {};
         Object.keys(grouped[cat]).sort().forEach((sub) => {
             result[cat][sub] = grouped[cat][sub].slice().sort((a, b) => {
+                if (sortBy === 'dossard') {
+                    return (Number(a.dossard) || 0) - (Number(b.dossard) || 0);
+                }
                 return a.nom.localeCompare(b.nom) || a.prenom.localeCompare(b.prenom);
             });
         });
@@ -541,6 +546,67 @@ function displayNbZones(competition) {
         zone.innerHTML = '';
         zone.appendChild(resultTableInfo.cloneNode(true));
     });
+}
+
+const ESSAI_LABELS = ['1er essai', '2ème essai', '3ème essai', '4ème essai', '5ème essai'];
+
+/* Mini grille "0 1 2 ... T" d'une cellule du tableau de voies de la fiche navette, propre à la
+ * voie (son propre nbZones), contrairement à la légende (.resultat-info) qui reste basée sur le
+ * maximum de la compétition (voir maxNbZones) pour rester lisible même si la voie change de ligne. */
+function buildVoieResultatContent(nbZones) {
+    const table = document.createElement('table');
+    table.className = 'nowrap';
+    const tr = table.insertRow();
+    for (let i = 0; i < nbZones; i++) {
+        tr.insertCell().textContent = i;
+    }
+    tr.insertCell().textContent = 'T';
+    return table;
+}
+
+/* Tableau de voies de la fiche navette : une ligne par voie configurée pour la catégorie, une
+ * colonne par essai configuré pour la compétition (voir js/print-templates.js pour l'emplacement
+ * dans le gabarit, partagé par print.html et preview.html). */
+function buildNavetteVoiesTable(voies, nbEssaisMax) {
+    const table = document.createElement('table');
+    table.className = 'navette-voies-table';
+
+    const headRow = table.createTHead().insertRow();
+    const corner = document.createElement('th');
+    corner.className = 'bordered cell-head navette-voies-corner';
+    headRow.appendChild(corner);
+    for (let e = 0; e < nbEssaisMax; e++) {
+        const th = document.createElement('th');
+        th.className = 'bordered cell-head';
+        th.textContent = ESSAI_LABELS[e] || (e + 1) + 'ème essai';
+        headRow.appendChild(th);
+    }
+
+    const tbody = table.createTBody();
+    (voies.length ? voies : [{ nbZones: 3 }, { nbZones: 3 }, { nbZones: 3 }]).forEach((voie, index) => {
+        const row = tbody.insertRow();
+        const label = row.insertCell();
+        label.className = 'bordered voie cell-head';
+        label.textContent = 'Voie ' + (index + 1);
+        for (let e = 0; e < nbEssaisMax; e++) {
+            const cell = row.insertCell();
+            cell.className = 'bordered navette-resultat';
+            cell.appendChild(buildVoieResultatContent(voie.nbZones || 3));
+        }
+    });
+
+    return table;
+}
+
+/* Remplit le conteneur .navette-voies-wrap du gabarit navette (cat = catégorie en minuscules,
+ * clé de competition.voiesByCategory). */
+function renderNavetteVoies(container, competition, cat) {
+    if (!container) {
+        return;
+    }
+    const voies = (competition.voiesByCategory || {})[cat] || [];
+    container.innerHTML = '';
+    container.appendChild(buildNavetteVoiesTable(voies, competition.nbEssaisMax || 4));
 }
 
 function applyCompetitionDisplay(competition) {

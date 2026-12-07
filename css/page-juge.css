@@ -8,7 +8,7 @@
 
 .page-juge table.nowrap td {
     /* padding: 0.4mm 1mm; */
-    padding: 0.9mm 1mm;
+    padding: 0.6mm 1mm;
 }
 
 .page-juge .juge-sub-categ {
@@ -38,6 +38,7 @@
 .page-juge .essai {
     text-align: center;
     font-size: 4mm;
+    font-weight: 300;
 }
 
 .page-juge .essai table td + td {

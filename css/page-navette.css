@@ -1,25 +1,36 @@
 /* --------------------------------------------------------------- */
 /* -- Css des pages de fiche navette ----------------------------- */
 /* --------------------------------------------------------------- */
-.page-navette tbody > tr {
+.page-navette .navette-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+.page-navette .navette-header {
+    width: 100%;
+}
+
+.page-navette .navette-header tbody > tr {
     height: 10mm;
 }
 
-.page-navette tbody > tr > td {
+.page-navette .navette-header tbody > tr > td {
     text-align: center;
     vertical-align: middle;
     width: 26mm;
 }
 
-.page-navette tbody > tr:nth-child(1) {
+.page-navette .navette-header tbody > tr:nth-child(1) {
     height: 15mm;
 }
 
-.page-navette tbody > tr:nth-child(2) {
+.page-navette .navette-header tbody > tr:nth-child(2) {
     height: 45mm;
 }
 
-.page-navette tbody > tr:nth-child(3) {
+.page-navette .navette-header tbody > tr:nth-child(3) {
     height: 5mm;
 }
 
@@ -71,14 +82,75 @@
     font-size: 4mm;
 }
 
-.page-navette .voie {
-    font-size: 5mm;
-    min-width: 80mm;
+/*
+ * Tableau de voies (une ligne par voie configurée, une colonne par essai configuré) : prend toute
+ * la largeur restante à gauche du logo club, qui lui garde une taille fixe (voir .club-logo).
+ */
+.page-navette .navette-body {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 5mm;
+    margin-top: 8mm;
 }
 
-.page-navette .club-logo {
+.page-navette .navette-voies-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.page-navette .navette-voies-table {
     width: 100%;
-    height: 35mm;
+    height: 100%;
+}
+
+.page-navette .navette-voies-table th,
+.page-navette .navette-voies-table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.page-navette .navette-voies-table thead > tr {
+    height: 10mm;
+}
+
+/* Cellule vide en coin (colonne 1, ligne 1) : ni bordure haute/gauche, ni fond, pour qu'elle se
+ * fonde avec l'espace au-dessus et à gauche du tableau plutôt que de dessiner un coin fermé. */
+.page-navette .navette-voies-corner {
+    border-top: none;
+    border-left: none;
+    background-color: transparent;
+}
+
+/* Pas de hauteur fixe : les lignes se partagent le reste de la hauteur du tableau (height: 100%,
+ * voir .navette-voies-table), pour s'ajuster automatiquement au nombre de voies configurées. */
+.page-navette .navette-voies-table tbody > tr {
+    height: auto;
+}
+
+.page-navette .voie {
+    font-size: 5mm;
+    width: 30mm;
+}
+
+.page-navette .navette-resultat {
+    font-size: 4mm;
+    padding: 0 0.8mm;
+}
+
+.page-navette .navette-resultat table.nowrap > tbody > tr {
+    height: auto;
+}
+
+/* Emplacement du logo club : taille fixe et réservée, ne dépend pas du nombre de voies/essais. */
+.page-navette .club-logo {
+    flex: 0 0 65mm;
+    width: 65mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .page-navette .club-logo img {
@@ -86,11 +158,7 @@
     max-width: 100%;
 }
 
-.page-navette .resultat {
-    padding: 0 0.8mm;
-    font-size: 4mm;
-}
-
-.page-navette .resultat tbody > tr {
-    height: auto;
+.page-navette .resultat-info {
+    margin-top: 8mm;
+    text-align: center;
 }
